@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>秦朝官职架构 · 中国古代官职可视化</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <style>
+    :root { --red: #8B0000; --gold: #B8860B; --gold-light: #DAA520; --cream: #FFF8DC; --parchment: #F5F0E1; --dark: #3C2415; --wood: #5C3A21; --border: #C4A97D; }
+    body { font-family: "Noto Serif SC", "Source Han Serif SC", "SimSun", "STSong", serif; color: var(--dark); background: var(--cream); }
+    .dynasty-header { background: linear-gradient(135deg, var(--red), #B22222, var(--red)); color: var(--gold-light); padding: 2rem 0; text-align: center; border-bottom: 4px solid var(--gold); position: relative; }
+    .dynasty-header h1 { font-size: 3rem; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); letter-spacing: 0.5em; }
+    .dynasty-header .period { font-size: 1.2rem; color: #FFD700; letter-spacing: 0.3em; }
+    .dynasty-header .subtitle { font-size: 1rem; color: #FFE4B5; opacity: 0.9; }
+    .nav-tabs { border-bottom: 2px solid var(--gold); justify-content: center; background: var(--parchment); padding-top: 0.5rem; }
+    .nav-tabs .nav-link { color: var(--wood); border: 1px solid transparent; border-radius: 8px 8px 0 0; padding: 0.8rem 1.8rem; font-size: 1.1rem; transition: all 0.3s; cursor: pointer; }
+    .nav-tabs .nav-link:hover { border-color: var(--border) var(--border) transparent; background: rgba(184,134,11,0.08); }
+    .nav-tabs .nav-link.active { color: var(--red); background: var(--cream); border-color: var(--gold) var(--gold) var(--cream); font-weight: 700; }
+    .tab-content { background: var(--cream); border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; padding: 2rem; min-height: 500px; overflow: hidden; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .overview-card { background: linear-gradient(135deg, #FFFDF5, var(--cream)); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem; }
+    .overview-card .label { color: var(--red); font-weight: 600; min-width: 80px; }
+    .rank-table { width: 100%; border-collapse: collapse; }
+    .rank-table th { background: var(--red); color: var(--gold-light); padding: 12px 16px; font-weight: 600; text-align: center; border: 1px solid var(--red); }
+    .rank-table td { padding: 10px 16px; border: 1px solid var(--border); text-align: center; vertical-align: middle; }
+    .rank-table tr:nth-child(even) { background: rgba(184,134,11,0.05); }
+    .rank-table tr:hover { background: rgba(139,0,0,0.06); }
+    .rank-badge { display: inline-block; background: var(--red); color: var(--gold-light); padding: 2px 12px; border-radius: 4px; font-weight: 700; font-size: 0.9rem; }
+    #salary-chart { width: 100%; height: 500px; }
+    .info-card { background: #FFFDF5; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    .info-card .label { color: var(--red); font-weight: 600; }
+    .note { color: #888; font-size: 0.85rem; }
+    .back-link { color: var(--gold-light); text-decoration: none; position: absolute; left: 2rem; top: 50%; transform: translateY(-50%); }
+    .back-link:hover { color: #FFD700; }
+
+    /* ===== 树形组织架构图 ===== */
+    .tree { text-align: center; padding: 20px 0; white-space: nowrap; }
+    .tree ul { list-style: none; margin: 0; padding: 0; padding-top: 20px; position: relative; }
+    .tree > ul { display: inline-block; text-align: center; white-space: normal; }
+    .tree li { display: inline-block; vertical-align: top; text-align: center; padding: 20px 6px 0 6px; position: relative; white-space: nowrap; }
+    .tree li::before, .tree li::after { content: ''; position: absolute; top: 0; right: 50%; border-top: 2px solid var(--gold); width: 50%; height: 20px; }
+    .tree li::after { right: auto; left: 50%; border-left: 2px solid var(--gold); }
+    .tree li:only-child::after, .tree li:only-child::before { display: none; }
+    .tree li:only-child { padding-top: 0; }
+    .tree li:first-child::before, .tree li:last-child::after { border: 0 none; }
+    .tree li:last-child::before { border-right: 2px solid var(--gold); border-radius: 0 5px 0 0; }
+    .tree li:first-child::after { border-radius: 5px 0 0 0; }
+    .tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 2px solid var(--gold); width: 0; height: 20px; }
+    .tree .node { display: inline-block; border: 2px solid var(--gold); border-radius: 8px; padding: 0; text-decoration: none; position: relative; transition: all 0.3s; min-width: 80px; max-width: 180px; }
+    .tree .node-group { border: 2px dashed var(--gold); background: rgba(184,134,11,0.08); min-width: 110px; max-width: 220px; overflow: hidden; }
+    .tree .node-dept { border: 2px solid var(--gold); background: #FFFDF5; min-width: 110px; max-width: 200px; overflow: hidden; }
+    .tree .node-group:hover, .tree .node-dept:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(184,134,11,0.25); }
+    .tree .node .node-title { background: var(--red); color: var(--gold-light); padding: 6px 12px; border-radius: 6px 6px 0 0; font-weight: 700; font-size: 14px; }
+    .tree .node-group .node-title { background: linear-gradient(135deg, var(--gold), #A07708); color: var(--cream); font-weight: 700; font-size: 14px; letter-spacing: 0.1em; padding: 8px 12px; }
+    .tree .node-dept .node-title { background: linear-gradient(135deg, #C8951F, #8B6914); color: var(--cream); font-weight: 700; font-size: 14px; padding: 7px 12px; }
+    .tree .node .node-sub { padding: 4px 8px; font-size: 11px; color: var(--wood); background: #FFFDF5; border-radius: 0 0 6px 6px; }
+    .tree .node-group .node-sub { background: rgba(255,248,220,0.7); color: var(--gold); font-weight: 600; font-size: 11px; padding: 5px 10px 7px; border-top: 1px dashed rgba(184,134,11,0.4); }
+    .tree .node-dept .node-sub { background: #FFF8E7; color: var(--wood); font-weight: 600; font-size: 11px; padding: 4px 10px 6px; border-top: 1px solid rgba(184,134,11,0.3); }
+    .tree .node:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(139,0,0,0.2); }
+    .tree .node .toggle { cursor: pointer; user-select: none; display: inline-block; margin-left: 4px; font-size: 12px; color: var(--gold-light); }
+    .tree .node .toggle:hover { color: #FFD700; }
+    .tree li.collapsed > ul { display: none; }
+    .tree-legend { text-align: center; font-size: 0.85rem; color: var(--wood); margin-bottom: 1rem; }
+    .tree-legend .legend-item { display: inline-block; width: 32px; height: 18px; vertical-align: middle; margin: 0 2px; }
+    .tree-legend .legend-group { background: linear-gradient(180deg, var(--gold) 55%, rgba(255,248,220,0.7) 55%); border: 2px dashed var(--gold); border-radius: 4px; }
+    .tree-legend .legend-dept { background: linear-gradient(180deg, #C8951F 55%, #FFF8E7 55%); border: 2px solid var(--gold); border-radius: 4px; }
+    .tree-legend .legend-pos { background: linear-gradient(180deg, var(--red) 55%, #FFFDF5 55%); border: 2px solid var(--gold); border-radius: 4px; }
+
+    /* ===== 官职信息弹窗 ===== */
+    #pos-tooltip { display: none; position: fixed; z-index: 9999; background: #FFFDF5; border: 2px solid var(--gold); border-radius: 10px; padding: 0; max-width: 380px; min-width: 250px; box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+    #pos-tooltip .tip-footer { padding: 8px 14px; text-align: center; border-top: 1px dashed var(--border); cursor: pointer; color: var(--gold); font-size: 0.8rem; transition: background 0.2s; }
+    #pos-tooltip .tip-footer:hover { background: rgba(184,134,11,0.08); color: var(--red); text-decoration: underline; }
+    #pos-tooltip .tip-header { background: var(--red); color: var(--gold-light); padding: 10px 14px; border-radius: 8px 8px 0 0; font-weight: 700; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
+    #pos-tooltip .tip-modern { display: inline-block; background: var(--gold); color: #FFF; font-size: 0.8rem; padding: 2px 10px; border-radius: 10px; font-weight: normal; }
+    #pos-tooltip .tip-desc { padding: 10px 14px 6px; font-size: 0.88rem; color: var(--wood); border-bottom: 1px dashed var(--border); }
+    #pos-tooltip .tip-evolution { padding: 8px 14px 12px; font-size: 0.82rem; }
+    #pos-tooltip .tip-evolution .evo-row { display: flex; padding: 2px 0; }
+    #pos-tooltip .tip-evolution .evo-dynasty { color: var(--red); font-weight: 600; min-width: 50px; flex-shrink: 0; }
+    #pos-tooltip .tip-evolution .evo-desc { color: var(--dark); }
+    #pos-tooltip .tip-none { padding: 14px; color: #999; font-size: 0.85rem; text-align: center; }
+    .node[data-pos] { cursor: pointer; }
+    .rank-table td[data-pos] { cursor: pointer; }
+    .pos-tag { cursor: pointer; padding: 0 2px; border-radius: 3px; transition: all 0.15s; white-space: nowrap; }
+    .pos-tag:hover { background: rgba(139,0,0,0.1); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 2px; }
+    .node[data-pos]:hover .node-title { background: #B22222 !important; }
+
+    .rank-cat-btn { background: var(--cream); color: var(--wood); border: 1px solid var(--border); padding: 6px 18px; font-size: 0.95rem; font-family: inherit; border-radius: 6px; cursor: pointer; transition: all 0.3s; }
+    .rank-cat-btn:hover { border-color: var(--gold); background: rgba(184,134,11,0.1); }
+    .rank-cat-btn.active { background: var(--red); color: var(--gold-light); border-color: var(--red); font-weight: 700; }
+
+    .history-timeline { position: relative; padding: 0; }
+    .history-timeline .era { margin-bottom: 2rem; border-left: 3px solid var(--gold); padding-left: 1.5rem; position: relative; }
+    .history-timeline .era::before { content: ''; position: absolute; left: -7px; top: 4px; width: 11px; height: 11px; background: var(--red); border: 2px solid var(--gold); border-radius: 50%; }
+    .history-timeline .era h4 { color: var(--red); font-weight: 700; margin-bottom: 0.3rem; }
+    .history-timeline .era .period { color: var(--gold); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .history-timeline .era p { margin-bottom: 0.3rem; font-size: 0.92rem; }
+    .history-timeline .era .change { display: inline-block; background: rgba(139,0,0,0.08); color: var(--red); padding: 1px 8px; border-radius: 4px; font-size: 0.85rem; margin-top: 0.2rem; }
+
+    @media (max-width: 768px) { .dynasty-header h1 { font-size: 2rem; } .tab-content { padding: 1rem; } .rank-table th, .rank-table td { padding: 6px 8px; font-size: 0.85rem; } }
+
+    /* ===== 官职详情页 ===== */
+    .pos-detail-card { background: linear-gradient(135deg, #FFFDF5, var(--cream)); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .pos-detail-card h2 { color: var(--red); font-weight: 700; margin-bottom: 0.3rem; }
+    .pos-detail-card .modern-tag { display: inline-block; background: var(--gold); color: #FFF; font-size: 0.85rem; padding: 2px 10px; border-radius: 10px; font-weight: normal; }
+    .pos-detail-card .desc { color: var(--wood); margin-top: 0.5rem; line-height: 1.7; }
+    .pos-evo-table { width: 100%; max-width: 500px; }
+    .pos-evo-table td { padding: 6px 12px; border: 1px solid var(--border); }
+    .pos-evo-table td:first-child { font-weight: 700; color: var(--red); width: 60px; background: rgba(139,0,0,0.04); }
+    .gantt-chart { background: #FFFDF5; border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem 1rem; overflow-x: auto; }
+    .gantt-chart .gantt-title { font-weight: 700; color: var(--red); margin-bottom: 1rem; }
+    .gantt-row { display: flex; align-items: center; margin-bottom: 2px; height: 26px; font-size: 0.85rem; }
+    .gantt-row .gantt-label { font-size: 0.78rem; }
+    .gantt-label { width: 72px; flex-shrink: 0; text-align: right; padding-right: 10px; font-size: 0.82rem; color: var(--wood); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gantt-track { flex: 1; height: 100%; position: relative; min-height: 24px; background: rgba(184,134,11,0.04); border: 1px solid rgba(184,134,11,0.15); border-radius: 3px; }
+    .gantt-bar { position: absolute; top: 0; height: 100%; min-width: 2px; border-radius: 3px; cursor: help; transition: opacity 0.2s; }
+    .gantt-bar:hover { opacity: 0.8; }
+    .gantt-bar.holder { background: #5B7DB1; border: 1px solid #3D5A80; }
+    .gantt-bar.holder:nth-child(even) { background: #6B8EBA; }
+    .gantt-axis { display: flex; margin-left: 72px; height: 20px; position: relative; font-size: 0.75rem; color: #999; }
+    .gantt-axis .gantt-tick { position: absolute; transform: translateX(-50%); }</style>
+</head>
+<body>
+  <header class="dynasty-header">
+    <span class="back-link" style="cursor:pointer;" onclick="history.back()">← 返回</span>
+    <div class="container">
+      <h1>秦 朝 官 制</h1>
+      <div class="period">前221–前206 · 定都咸阳</div>
+      <div class="subtitle"> · 秦以石定禄，按年发放，制度简略</div>
+    </div>
+  </header>
+
+  <div class="container mt-4">
+    <div class="overview-card">
+      <div class="row">
+        <div class="col-md-4 mb-2 mb-md-0"><span class="label">品级制度</span><br></div>
+        <div class="col-md-4 mb-2 mb-md-0"><span class="label">俸禄制度</span><br>秦以石定禄，按年发放，制度简略</div>
+        <div class="col-md-4"><span class="label">官制特色</span><br></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container mb-5">
+    <ul class="nav nav-tabs" id="mainTabs">
+      <li class="nav-item"><button class="nav-link active" data-tab="org">🏛 组织架构</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="rank">📜 官阶品级表</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="salary">📊 俸禄对比</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="history">📖 历朝差异</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <div class="tab-pane active" id="tab-org">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 style="color:var(--red);">秦朝中央政府组织架构</h3>
+          <span class="note">🖱 可拖拽平移 · 点击 [＋/－] 展开/收起</span>
+        </div>
+        <div class="tree-legend"><span class="legend-item legend-group"></span> 金顶虚框 = 分组　·　<span class="legend-item legend-dept"></span> 金顶实框 = 部门　·　<span class="legend-item legend-pos"></span> 红顶 = 职位/品级</div>
+        <div id="org-tree-container" class="tree" style="overflow-x:auto;overflow-y:hidden;padding:20px 0;min-height:500px;max-width:100%;">
+          <div style="text-align:center;color:var(--wood);padding:4rem;">⏳ 加载组织架构图中...</div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-rank">
+        <h3 style="color:var(--red);">秦朝品级官阶表</h3>
+        <p class="text-muted"></p>
+        <div class="mb-3 d-flex flex-wrap gap-2">
+          <button class="btn btn-sm rank-cat-btn active" data-cat="文职京官">文职京官</button>
+          <button class="btn btn-sm rank-cat-btn" data-cat="文职外官">文职外官</button>
+          <button class="btn btn-sm rank-cat-btn" data-cat="武职京官">武职京官</button>
+          <button class="btn btn-sm rank-cat-btn" data-cat="武职外官">武职外官</button>
+        </div>
+        <div class="table-responsive">
+          <table class="rank-table">
+            <thead><tr>
+              <th style="width:12%">品级</th>
+              <th style="width:60%">主要官职</th>
+              <th style="width:28%">备注</th>
+            </tr></thead>
+            <tbody id="rank-body-文职京官" style="display:table-row-group">
+                <tr>
+                    <td><span class="rank-badge">金印紫绶</span></td>
+                    <td style="text-align:left;">丞相、太尉、御史大夫</td>
+                    <td>三公</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">银印青绶</span></td>
+                    <td style="text-align:left;">奉常、郎中令、卫尉、太仆、廷尉、典客、宗正、治粟内史、少府</td>
+                    <td>九卿</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">铜印黑绶</span></td>
+                    <td style="text-align:left;">九卿丞、尚书令</td>
+                    <td>卿副贰</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">铜印黄绶</span></td>
+                    <td style="text-align:left;">尚书、太史令、太乐令、郎中</td>
+                    <td>六百石以下</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">比二百石以上</span></td>
+                    <td style="text-align:left;">少吏</td>
+                    <td>低级属吏</td>
+                </tr>
+            </tbody>
+            <tbody id="rank-body-文职外官" style="display:none">
+                <tr>
+                    <td><span class="rank-badge">二千石</span></td>
+                    <td style="text-align:left;">郡守</td>
+                    <td>银印青绶</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">千石</span></td>
+                    <td style="text-align:left;">郡丞</td>
+                    <td>铜印黑绶</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">六百石至千石</span></td>
+                    <td style="text-align:left;">县令（大县）</td>
+                    <td>铜印黑绶</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">三百石至五百石</span></td>
+                    <td style="text-align:left;">县长（小县）</td>
+                    <td>铜印黄绶</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">二百石至四百石</span></td>
+                    <td style="text-align:left;">县丞、县尉</td>
+                    <td>铜印黄绶</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">百石以下</span></td>
+                    <td style="text-align:left;">主簿、乡三老、亭长</td>
+                    <td>无印绶</td>
+                </tr>
+            </tbody>
+            <tbody id="rank-body-武职京官" style="display:none">
+                <tr>
+                    <td><span class="rank-badge">金印紫绶</span></td>
+                    <td style="text-align:left;">国尉</td>
+                    <td>最高军事长官</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">银印青绶</span></td>
+                    <td style="text-align:left;">护军都尉</td>
+                    <td></td>
+                </tr>
+            </tbody>
+            <tbody id="rank-body-武职外官" style="display:none">
+                <tr>
+                    <td><span class="rank-badge">比二千石</span></td>
+                    <td style="text-align:left;">郡尉</td>
+                    <td>银印青绶</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">千石以下</span></td>
+                    <td style="text-align:left;">县尉</td>
+                    <td>铜印黑绶以下</td>
+                </tr>
+            </tbody>
+
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-salary">
+        <h3 style="color:var(--red);">秦朝俸禄对比</h3>
+        <p class="text-muted">秦以石定禄，按年发放，制度简略</p>
+        <div id="salary-chart"></div>
+        <div class="mt-4">
+            <div class="info-card">
+              <div class="label">📋 京官俸禄（禄秩）</div>
+              <div class="table-responsive mt-2">
+                <table class="rank-table" id="inner-salary-table">
+                  <thead><tr>
+                    <th style="width:12%">品级</th>
+                    <th style="width:38%">俸禄</th>
+                    <th style="width:25%">合计（约）</th>
+                    <th style="width:25%">折合人民币（约）</th>
+                  </tr></thead>
+                  <tbody>
+            <tr>
+                <td><span class="rank-badge">金印紫绶（万石）</span></td>
+                <td>约350石</td>
+                <td>约年350石</td>
+                <td>≈年210万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">银印青绶（中二千石）</span></td>
+                <td>约180石</td>
+                <td>约年180石</td>
+                <td>≈年108万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">银印青绶（二千石）</span></td>
+                <td>约120石</td>
+                <td>约年120石</td>
+                <td>≈年72万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">铜印黑绶（千石）</span></td>
+                <td>约80石</td>
+                <td>约年80石</td>
+                <td>≈年48万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">铜印黄绶（六百石以下）</span></td>
+                <td>约60石</td>
+                <td>约年60石</td>
+                <td>≈年36万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">少吏</span></td>
+                <td>约20石</td>
+                <td>约年20石</td>
+                <td>≈年12万元</td>
+            </tr>
+
+                  </tbody>
+                </table>
+              </div>
+            </div>
+        </div>
+        <div class="mt-4">
+          <div class="info-card">
+            <div class="label">📋 外官俸禄</div>
+            <div class="table-responsive mt-2">
+              <table class="rank-table" id="outer-salary-table">
+                <thead><tr>
+                  <th>官职（品级）</th>
+                  <th>正俸（年）</th>
+                  
+                  <th>合计（约）</th>
+                  <th>折合人民币（约）</th>
+                </tr></thead>
+                <tbody>
+            <tr>
+                <td>二千石</td>
+                <td>年120石（郡守）</td>
+                
+                <td>年120石</td>
+                <td>≈72万元</td>
+            </tr>
+            <tr>
+                <td>千石</td>
+                <td>年80石（郡丞）</td>
+                
+                <td>年80石</td>
+                <td>≈48万元</td>
+            </tr>
+            <tr>
+                <td>六百石以上</td>
+                <td>年60石（县令）</td>
+                
+                <td>年60石</td>
+                <td>≈36万元</td>
+            </tr>
+            <tr>
+                <td>三百石以下</td>
+                <td>年30石（县长以下）</td>
+                
+                <td>年30石</td>
+                <td>≈18万元</td>
+            </tr>
+
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-history">
+        <h3 style="color:var(--red);">秦朝各皇帝时期的官制差异</h3>
+        <p class="text-muted">秦朝虽仅存15年，但创立的中央集权官僚体系奠定了中国两千年官制基础。</p>
+        <div class="history-timeline">          <div class="era">
+            <h4>秦统一前（前356—前221）</h4>
+            <div class="period">商鞅变法奠定制度基础</div>
+            <p>秦孝公任用商鞅变法（前356、前350），建立以<strong>军功爵制</strong>（二十等爵）为核心的官僚体系——废除世卿世禄，以军功授爵授官；建立<strong>县制</strong>，全国设三十一县；推行<strong>什伍连坐法</strong>。这些制度为后来大一统官制奠定了基础。</p>
+            <span class="change">▸ 标志：商鞅变法 + 军功爵制 + 县制</span>
+          </div>
+          <div class="era">
+            <h4>秦始皇（前221—前210）</h4>
+            <div class="period">大一统官制创立</div>
+            <p>统一六国后，秦王政称始皇帝，建立中国历史上第一个大一统中央集权官僚体系——<strong>三公九卿制</strong>：丞相掌行政、太尉掌军事、御史大夫掌监察。全国推行<strong>郡县制</strong>（三十六郡），废除分封制。统一文字、度量衡、车同轨。焚书坑儒，以法为教、以吏为师。</p>
+            <span class="change">▸ 标志：三公九卿 + 郡县制 + 书同文车同轨</span>
+          </div>
+          <div class="era">
+            <h4>秦二世（前210—前207）—— 覆亡</h4>
+            <div class="period">暴政与农民起义</div>
+            <p>秦二世即位后，赵高专权，<strong>指鹿为马</strong>。严刑峻法、赋役沉重，陈胜吴广起义（前209）引发全国反秦浪潮。刘邦、项羽等相继起兵。秦二世三年（前207）赵高杀二世，子婴降刘邦，秦朝灭亡。</p>
+            <span class="change">▸ 标志：赵高专权 + 陈胜吴广起义 + 秦朝覆灭</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 官职信息弹窗 ===== -->
+  <div id="pos-tooltip"></div>
+
+  <footer style="background:var(--wood);color:var(--cream);text-align:center;padding:2rem 0;margin-top:3rem;">
+    <div class="container">
+      <p class="mb-1">数据来源：百度百科 · 维基百科 · 《秦史·职官志》</p>
+      <p class="mb-0" style="opacity:0.7;font-size:0.85rem;">中国古代官职架构可视化项目 · 仅供参考</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  // ===== 组织架构数据 =====
+  const ORG_DATA = {"name": "皇帝", "children": [{"type": "group", "name": "三公", "children": [{"name": "丞相", "officeHolders": [{"name": "李斯", "start": -221, "end": -208, "detail": "丞相，协助秦始皇统一天下，推行郡县制、统一文字度量衡"}, {"name": "王绾", "start": -221, "end": -219, "detail": "丞相，建议分封诸侯未被采纳，随秦始皇东巡琅琊刻石"}, {"name": "隗状", "start": -221, "end": -219, "detail": "丞相，与王绾同任丞相，随秦始皇东巡琅琊刻石"}, {"name": "赵高", "start": -208, "end": -207, "detail": "中丞相，指鹿为马，专权乱政，逼杀秦二世"}], "children": [{"name": "丞相史"}], "title": "掌承天子助理万机", "rank": "金印紫绶"}, {"name": "太尉", "officeHolders": [{"name": "尉缭", "start": -237, "end": -221, "detail": "国尉（秦太尉前身），军事战略家，著《尉缭子》"}, {"name": "王翦", "start": -236, "end": -221, "detail": "太尉级名将，率军灭赵、燕、楚，封武成侯"}], "children": [], "title": "掌武事", "rank": "金印紫绶"}, {"name": "御史大夫", "officeHolders": [{"name": "冯劫", "start": -210, "end": -207, "detail": "御史大夫，秦二世时与冯去疾、李斯进谏被下狱"}], "children": [{"name": "御史中丞", "children": [{"name": "侍御史", "title": "御史台属官"}], "title": "御史大夫佐贰官掌图籍秘书"}], "title": "掌监察百官", "rank": "金印紫绶"}]}, {"type": "group", "name": "九卿", "children": [{"name": "奉常", "children": [{"name": "奉常丞", "children": [{"name": "太乐令", "title": "掌宫廷乐舞", "rank": "铜印黄绶"}, {"name": "太祝令", "title": "掌祭祀祝祷"}, {"name": "太史令", "rank": "铜印黄绶"}], "title": "奉常佐贰官"}], "title": "掌祭祀礼乐", "rank": "银印青绶"}, {"name": "郎中令", "officeHolders": [{"name": "赵高", "start": -210, "end": -208, "detail": "郎中令兼中车府令，掌管皇帝符玺，策划沙丘之变"}], "children": [{"name": "大夫", "children": [{"name": "郎", "title": "郎中令属官掌侍卫"}], "title": "郎中令属官掌议论"}], "title": "掌宫殿侍卫", "rank": "银印青绶"}, {"name": "卫尉", "children": [{"name": "卫尉丞"}], "title": "掌宫门卫屯兵", "rank": "银印青绶"}, {"name": "太仆", "children": [{"name": "太仆丞"}], "title": "掌车马", "rank": "银印青绶"}, {"name": "廷尉", "officeHolders": [{"name": "李斯", "start": -221, "end": -213, "detail": "廷尉，为秦朝制定法律制度，后升任丞相"}], "children": [{"name": "廷尉丞"}], "title": "掌司法", "rank": "银印青绶"}, {"name": "典客", "children": [{"name": "典客丞"}], "title": "掌诸侯与归义蛮夷", "rank": "银印青绶"}, {"name": "宗正", "children": [{"name": "宗正丞"}], "title": "掌皇族事务", "rank": "银印青绶"}, {"name": "治粟内史", "children": [{"name": "太仓令"}], "title": "掌谷货", "rank": "银印青绶"}, {"name": "少府", "children": [{"name": "少府丞", "children": [{"name": "尚书", "title": "少府属官掌文书", "rank": "铜印黄绶"}], "title": "少府佐贰官"}], "title": "掌山海池泽之税", "rank": "银印青绶"}]}, {"type": "group", "name": "列卿与其他", "children": [{"name": "中尉", "children": [], "title": "掌京师治安"}, {"name": "主爵中尉", "children": []}, {"name": "将作少府", "children": [], "title": "掌宫室营建"}, {"name": "典属国", "children": [], "title": "掌蛮夷降者"}]}, {"type": "group", "name": "武官系统", "children": [{"name": "国尉", "officeHolders": [{"name": "尉缭", "start": -237, "end": -221, "detail": "国尉，为秦王献离间六国之策，著《尉缭子》"}, {"name": "王翦", "start": -236, "end": -221, "detail": "名将，率军灭赵、燕、楚，封武成侯"}, {"name": "蒙恬", "start": -221, "end": -210, "detail": "将军，北击匈奴收复河南地，修筑长城直道"}], "children": [], "title": "最高武官", "rank": "金印紫绶"}, {"name": "护军都尉", "children": [], "rank": "银印青绶"}, {"name": "郡尉", "officeHolders": [{"name": "任嚣", "start": -214, "end": -206, "detail": "南海郡尉，平定岭南，筑番禺城，为广州建城之始"}, {"name": "屠睢", "start": -221, "end": -214, "detail": "郡尉，率五十万秦军征百越，战死"}], "children": [], "title": "郡尉掌一郡军事", "rank": "比二千石"}]}, {"type": "group", "name": "地方行政", "children": [{"name": "郡", "children": [{"name": "郡守", "officeHolders": [{"name": "李由", "start": -221, "end": -208, "detail": "三川郡守，李斯长子，秦末与项羽军作战殉职"}], "children": [{"name": "郡丞", "children": [{"name": "郡尉", "title": "郡尉掌一郡军事", "rank": "比二千石"}], "title": "郡佐贰官", "rank": "千石"}], "title": "郡长官掌一郡政务", "rank": "二千石"}, {"name": "县", "children": [{"name": "县令", "children": [{"name": "县丞", "children": [{"name": "主簿", "children": [{"name": "县尉", "officeHolders": [{"name": "刘邦", "start": -221, "end": -209, "detail": "曾任秦泗水亭长（县尉下属），后起兵反秦建立汉朝"}], "title": "县尉掌一县治安", "rank": "千石以下"}], "title": "掌簿籍文书", "rank": "百石以下"}], "title": "县佐贰官", "rank": "二百石至四百石"}], "title": "县长官掌一县政务"}]}]}, {"name": "乡", "children": [{"name": "三老", "children": [{"name": "亭长", "officeHolders": [{"name": "刘邦", "start": -221, "end": -209, "detail": "秦泗水亭长，后起兵反秦，推翻秦朝建立汉朝"}], "title": "乡亭官掌治安", "rank": "百石以下"}], "title": "乡官掌教化"}]}]}]};
+
+  // ===== 历官演变数据 =====
+  const POS_EVOLUTION = {"丞相": {"modern": "总理", "desc": "金印紫绶，掌承天子助理万机", "evolution": {"秦": "始置，金印紫绶"}, "officeHolders": [{"name": "李斯", "start": -221, "end": -208, "detail": "协助秦始皇统一天下，推行郡县制"}, {"name": "王绾", "start": -221, "end": -219, "detail": "秦朝首位丞相，议定\"皇帝\"号"}, {"name": "隗状", "start": -221, "end": -219, "detail": "与王绾同任丞相"}, {"name": "赵高", "start": -208, "end": -207, "detail": "指鹿为马，独揽朝政"}]}, "太尉": {"modern": "国防部长", "desc": "金印紫绶，掌武事", "evolution": {"秦": "始置，金印紫绶"}, "officeHolders": [{"name": "尉缭", "start": -237, "end": -221, "detail": "国尉，为秦谋划统一战略"}, {"name": "王翦", "start": -236, "end": -221, "detail": "灭赵、燕、楚，战国四大名将之一"}]}, "御史大夫": {"modern": "监察长", "desc": "银印青绶，掌监察百官", "evolution": {"秦": "始置，银印青绶"}, "officeHolders": [{"name": "冯劫", "start": -221, "end": -207, "detail": "秦朝御史大夫，劝谏二世被杀"}]}, "奉常": {"modern": "礼乐局长", "desc": "银印青绶，掌祭祀礼乐", "evolution": {"秦": "始置，银印青绶"}}, "郎中令": {"modern": "侍卫局长", "desc": "银印青绶，掌宫殿侍卫", "evolution": {"秦": "始置，银印青绶"}, "officeHolders": [{"name": "蒙恬", "start": -221, "end": -210, "detail": "率军三十万北逐匈奴，修筑长城"}, {"name": "赵高", "start": -210, "end": -208, "detail": "沙丘之变后任郎中令"}]}, "卫尉": {"modern": "宫门警卫长", "desc": "银印青绶，掌宫门卫屯兵", "evolution": {"秦": "始置，银印青绶"}}, "太仆": {"modern": "交通部长", "desc": "银印青绶，掌车马", "evolution": {"秦": "始置，银印青绶"}}, "廷尉": {"modern": "最高法院院长", "desc": "银印青绶，掌司法", "evolution": {"秦": "始置，银印青绶"}, "officeHolders": [{"name": "李斯", "start": -221, "end": -213, "detail": "秦朝廷尉，后升任丞相"}]}, "典客": {"modern": "外交部长", "desc": "银印青绶，掌诸侯与归义蛮夷", "evolution": {"秦": "始置，银印青绶"}}, "宗正": {"modern": "宗族族长", "desc": "银印青绶，掌皇族事务", "evolution": {"秦": "始置，银印青绶"}}, "治粟内史": {"modern": "财政部长", "desc": "银印青绶，掌谷货", "evolution": {"秦": "始置，银印青绶"}}, "少府": {"modern": "宫廷财务长", "desc": "银印青绶，掌山海池泽之税", "evolution": {"秦": "始置，银印青绶"}}, "郡守": {"modern": "省长", "desc": "郡长官掌一郡政务", "evolution": {"秦": "始置，二千石"}, "officeHolders": [{"name": "李由", "start": -221, "end": -208, "detail": "李斯之子，三川郡守"}]}, "郡丞": {"modern": "副省长", "desc": "郡佐贰官", "evolution": {"秦": "始置"}}, "郡尉": {"modern": "省军区司令", "desc": "郡尉掌一郡军事", "evolution": {"秦": "始置"}, "officeHolders": [{"name": "任嚣", "start": -214, "end": -206, "detail": "南海郡尉，后割据岭南"}, {"name": "屠睢", "start": -221, "end": -214, "detail": "率军征岭南，战死"}]}, "县令": {"modern": "县长", "desc": "县长官掌一县政务", "evolution": {"秦": "始置，六百石至千石"}}, "县丞": {"modern": "副县长", "desc": "县佐贰官", "evolution": {"秦": "始置"}}, "县尉": {"modern": "县公安局长", "desc": "县尉掌一县治安", "evolution": {"秦": "始置"}}, "主簿": {"modern": "办公室主任", "desc": "掌簿籍文书", "evolution": {"秦": "始置"}}, "中尉": {"modern": "首都警备司令", "desc": "掌京师治安", "evolution": {"秦": "始置"}}, "将作少府": {"modern": "建设部长", "desc": "掌宫室营建", "evolution": {"秦": "始置"}}, "典属国": {"modern": "民族事务部长", "desc": "掌蛮夷降者", "evolution": {"秦": "始置"}}, "国尉": {"modern": "国防部长", "desc": "最高武官", "evolution": {"秦": "始置"}, "officeHolders": [{"name": "尉缭", "start": -237, "end": -221, "detail": "大梁人，为秦规划统一方略"}, {"name": "王翦", "start": -236, "end": -221, "detail": "频阳东乡人，灭六国功臣"}]}, "尚书": {"modern": "机要秘书", "desc": "少府属官掌文书", "evolution": {"秦": "始置，少府属官"}}, "御史中丞": {"modern": "副监察长", "desc": "御史大夫佐贰官掌图籍秘书", "evolution": {"秦": "始置"}}, "侍御史": {"modern": "监察官", "desc": "御史台属官", "evolution": {"秦": "始置"}}, "奉常丞": {"modern": "礼乐局副长", "desc": "奉常佐贰官", "evolution": {"秦": "始置"}}, "太乐令": {"modern": "乐官长", "desc": "掌宫廷乐舞", "evolution": {"秦": "始置"}}, "太祝令": {"modern": "祭祀官", "desc": "掌祭祀祝祷", "evolution": {"秦": "始置"}}, "大夫": {"modern": "顾问官", "desc": "郎中令属官掌议论", "evolution": {"秦": "始置"}}, "郎": {"modern": "侍卫官", "desc": "郎中令属官掌侍卫", "evolution": {"秦": "始置"}}, "少府丞": {"modern": "宫廷财务副长", "desc": "少府佐贰官", "evolution": {"秦": "始置"}}, "三老": {"modern": "乡长", "desc": "乡官掌教化", "evolution": {"秦": "始置"}}, "亭长": {"modern": "派出所长", "desc": "乡亭官掌治安", "evolution": {"秦": "始置"}}};
+
+  // ===== 查找演变数据（智能匹配） =====
+  // 优先匹配靠后的词（更具体），其次匹配更长的词
+  function matchScore(name) {
+    if (POS_EVOLUTION[name]) return 10000;
+    var best = -1;
+    for (var key in POS_EVOLUTION) {
+      var idx = name.indexOf(key);
+      if (idx !== -1) {
+        var endIdx = idx + key.length;
+        var isAtEnd = (endIdx === name.length) ? 1000 : 0;
+        var score = key.length * 100 + isAtEnd - idx * 2;
+        if (score > best) best = score;
+      }
+    }
+    return best;
+  }
+
+  function findEvolution(name) {
+    if (!name) return null;
+    if (POS_EVOLUTION[name]) return POS_EVOLUTION[name];
+    var bestKey = '', bestScore = -1;
+    for (var key in POS_EVOLUTION) {
+      var idx = name.indexOf(key);
+      if (idx !== -1) {
+        var endIdx = idx + key.length;
+        var isAtEnd = (endIdx === name.length) ? 1000 : 0;
+        var score = key.length * 100 + isAtEnd - idx * 2;
+        if (score > bestScore) { bestScore = score; bestKey = key; }
+      }
+    }
+    return bestKey ? POS_EVOLUTION[bestKey] : null;
+  }
+
+  function extractPosName(text) {
+    if (!text) return '';
+    text = text.trim();
+    var parts = text.split(/[、，,\/]/);
+    var bestPart = '', bestScore = -1;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].trim().split(/[（(]/)[0].trim();
+      if (!p) continue;
+      var score = matchScore(p);
+      if (score > bestScore) { bestScore = score; bestPart = p; }
+      if (score >= 10000) break;
+    }
+    return bestPart || text.split(/[（(]/)[0].trim();
+  }
+
+  // ===== 标签切换 =====
+  function switchTab(name) {
+    document.querySelectorAll('.tab-pane').forEach(function(el) { el.classList.remove('active'); });
+    document.querySelectorAll('.nav-link').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelector('.nav-link[data-tab="' + name + '"]').classList.add('active');
+    if (name === 'salary') setTimeout(initSalaryChart, 200);
+    if (name === 'org') setTimeout(initOrgTree, 200);
+  }
+
+  // tab click handlers
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.nav-link[data-tab]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        switchTab(this.getAttribute('data-tab'));
+      });
+    });
+  });
+
+  // ===== 品级表分类切换 =====
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.rank-cat-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var cat = this.getAttribute('data-cat');
+        document.querySelectorAll('.rank-cat-btn').forEach(function(b) { b.classList.remove('active'); });
+        this.classList.add('active');
+        document.querySelectorAll('[id^="rank-body-"]').forEach(function(tbody) {
+          tbody.style.display = tbody.id === 'rank-body-' + cat ? 'table-row-group' : 'none';
+        });
+      });
+    });
+  });
+
+  // ===== 渲染树形组织架构 =====
+  function buildTreeHTML(node, depth) {
+    var hasChildren = node.children && node.children.length > 0;
+    var title = node.name || '';
+    var subtitle = node.title || node.rank || '';
+    var isCollapsed = depth >= 3;
+    var collapsed = isCollapsed ? ' collapsed' : '';
+    var toggleBtn = hasChildren ? '<span class="toggle" onclick="toggleNode(event)">' + (isCollapsed ? ' [+]' : ' [−]') + '</span>' : '';
+    var isGroup = node.type === 'group';
+    // 部门判定：含子节点、不是分组、无品级无任职者、名称以常见机构后缀结尾
+    var deptSuffixes = ['部','院','寺','府','监','省','台','阁','司','卫','营','库','局','署','处'];
+    var specialDepts = ['内阁','军机处','中书门下','都统衙门'];
+    var isDept = !isGroup && hasChildren && !node.rank && !node.officeHolders && (
+      deptSuffixes.some(function(s) { return title.endsWith(s); }) ||
+      specialDepts.indexOf(title) >= 0
+    );
+    var html = '<li class="tree-item' + collapsed + '">';
+    var posAttr = (isGroup || isDept) ? '' : ' data-pos="' + title + '"';
+    var nodeClass = isGroup ? 'node node-group' : (isDept ? 'node node-dept' : 'node');
+    html += '<div class="' + nodeClass + '"' + posAttr + '>';
+    html += '<div class="node-title"' + (isGroup && hasChildren ? ' onclick="toggleNode(event)" style="cursor:pointer;"' : '') + '>' + title + toggleBtn + '</div>';
+    if (subtitle) html += '<div class="node-sub">' + subtitle + '</div>';
+    html += '</div>';
+    if (hasChildren) {
+      html += '<ul>';
+      for (var i = 0; i < node.children.length; i++) {
+        html += buildTreeHTML(node.children[i], depth + 1);
+      }
+      html += '</ul>';
+    }
+    html += '</li>';
+    return html;
+  }
+
+  function toggleNode(event) {
+    event.stopPropagation();
+    var li = event.target.closest('.tree-item');
+    if (li) {
+      li.classList.toggle('collapsed');
+      var toggle = li.querySelector('.toggle');
+      if (toggle) toggle.textContent = li.classList.contains('collapsed') ? ' [+]' : ' [−]';
+    }
+  }
+
+  function expandAll(root) {
+    root.classList.remove('collapsed');
+    root.querySelectorAll('.tree-item').forEach(function(el) { el.classList.remove('collapsed'); });
+    document.querySelectorAll('.toggle').forEach(function(el) { el.textContent = ' [−]'; });
+  }
+
+  function collapseAll(root) {
+    root.querySelectorAll('.tree-item').forEach(function(el) {
+      if (el.querySelectorAll('.tree-item').length > 0 && el !== root) {
+        el.classList.add('collapsed');
+      }
+    });
+    document.querySelectorAll('.toggle').forEach(function(el) { el.textContent = ' [+]'; });
+  }
+
+  function initOrgTree() {
+    var container = document.getElementById('org-tree-container');
+    if (!container || container.querySelector('ul')) return;
+    var html = '<ul>' + buildTreeHTML(ORG_DATA, 0) + '</ul>';
+    container.innerHTML = html;
+    // 添加展开/收起按钮
+    var btnBar = document.createElement('div');
+    btnBar.style.cssText = 'text-align:center;margin-bottom:1rem;';
+    btnBar.innerHTML = '<button class="btn btn-sm" style="background:var(--red);color:var(--gold-light);border:none;margin:0 4px;" onclick="expandAll(document.querySelector(\'.tree > ul > li\'))">展开全部</button>' +
+      '<button class="btn btn-sm" style="background:var(--wood);color:var(--cream);border:none;margin:0 4px;" onclick="collapseAll(document.querySelector(\'.tree > ul > li\'))">收起全部</button>';
+    container.parentNode.insertBefore(btnBar, container);
+    // 绑定树节点的 tooltip 事件
+    container.querySelectorAll('.node[data-pos]').forEach(function(el) {
+      el.addEventListener('mouseenter', onPosMouseEnter);
+      el.addEventListener('mousemove', onPosMouseMove);
+      el.addEventListener('mouseleave', onPosMouseLeave);
+      el.style.cursor = 'pointer';
+      el.addEventListener('click', function(e) {
+        var p = this.getAttribute('data-pos');
+        if (p && findEvolution(p)) window.location.href = '../positions/' + encodeURIComponent(p) + '.html';
+      });
+    });
+  }
+
+  // ===== 官职信息弹窗 =====
+  function onPosMouseEnter(e) {
+    var el = this;
+    var pos = el.getAttribute('data-pos');
+    var displayName = el.classList.contains('pos-tag') ? el.textContent.trim() : pos;
+    var data = findEvolution(pos);
+    var tip = document.getElementById('pos-tooltip');
+    if (!data) {
+      tip.innerHTML = '<div class="tip-none">暂无「' + displayName + '」的历官演变数据</div>';
+    } else {
+      var html = '<div class="tip-header">' + displayName + ' <span class="tip-modern">≈ ' + data.modern + '</span></div>';
+      if (data.desc) html += '<div class="tip-desc">' + data.desc + '</div>';
+      if (data.evolution) {
+        html += '<div class="tip-evolution">';
+        for (var dy in data.evolution) {
+          html += '<div class="evo-row"><span class="evo-dynasty">' + dy + '</span><span class="evo-desc">' + data.evolution[dy] + '</span></div>';
+        }
+        html += '</div>';
+      }
+      html += '<div class="tip-footer" onclick="event.stopPropagation();window.location.href=\'../positions/' + encodeURIComponent(pos) + '.html\';">📖 查看详情 →</div>';
+      tip.innerHTML = html;
+    }
+    tip.style.display = 'block';
+  }
+
+  function onPosMouseMove(e) {
+    var tip = document.getElementById('pos-tooltip');
+    var x = e.clientX + 16;
+    var y = e.clientY + 10;
+    if (x + 390 > window.innerWidth) x = e.clientX - 390;
+    if (y + 300 > window.innerHeight) y = window.innerHeight - 310;
+    if (x < 4) x = 4;
+    if (y < 4) y = 4;
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }
+
+  function onPosMouseLeave(e) {
+    document.getElementById('pos-tooltip').style.display = 'none';
+  }
+
+  // ===== 俸禄图表 =====
+  var salaryChartInstance = null;
+
+  function initSalaryChart() {
+    var chartDom = document.getElementById('salary-chart');
+    if (!chartDom || salaryChartInstance) return;
+    salaryChartInstance = echarts.init(chartDom);
+
+    var labels = ["金印紫绶（万石）", "银印青绶（中二千石）", "银印青绶（二千石）", "铜印黑绶（千石）", "铜印黄绶（六百石以下）", "少吏"];
+    var silverData = [0, 0, 0, 0, 0, 0];
+    var riceData = [350, 180, 120, 80, 60, 20];
+
+    salaryChartInstance.setOption({
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: function(params) {
+          var d = params[0];
+          var idx = d.dataIndex;
+          var tip = '<strong>' + labels[idx] + '</strong><br/>';
+          tip += '禄米：' + riceData[idx] + ' ';
+          
+          return tip;
+        }
+      },
+      legend: { data: ["禄米（斛/年）"], top: 10, textStyle: { fontFamily: 'serif', fontSize: 13 } },
+      grid: { left: '3%', right: '4%', bottom: '3%', top: '18%', containLabel: true },
+      xAxis: { type: 'category', data: labels, axisLabel: { rotate: 45, fontSize: 11, fontFamily: 'serif' } },
+      yAxis: { type: 'value', name: '两 / 斛', nameTextStyle: { fontFamily: 'serif' } },
+      series: [{ name: '禄米（斛/年）', type: 'bar', data: riceData,                 itemStyle: { color: '#DAA520', borderRadius: [4,4,0,0] }, barWidth: '20%' }
+      ]
+    });
+    window.addEventListener('resize', function() { salaryChartInstance && salaryChartInstance.resize(); });
+  }
+
+  // ===== 拆分职位名为独立标签 =====
+  function addPosListeners(el) {
+    el.addEventListener('mouseenter', onPosMouseEnter);
+    el.addEventListener('mousemove', onPosMouseMove);
+    el.addEventListener('mouseleave', onPosMouseLeave);
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', function(e) {
+      var p = this.getAttribute('data-pos');
+      if (p && findEvolution(p)) window.location.href = '../positions/' + encodeURIComponent(p) + '.html';
+    });
+  }
+
+  function splitPositions(cell) {
+    var text = cell.textContent.trim();
+    if (!text || cell.querySelector('.pos-tag')) return;
+    var parts = text.split(/[、，]/);
+    if (parts.length <= 1 && text.indexOf('（') === -1 && text.indexOf('(') === -1) {
+      cell.setAttribute('data-pos', extractPosName(text));
+      addPosListeners(cell);
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].trim();
+      if (!p) continue;
+      if (i > 0) html += '、';
+      html += '<span class="pos-tag" data-pos="' + extractPosName(p) + '">' + p + '</span>';
+    }
+    if (html) {
+      cell.innerHTML = html;
+      cell.querySelectorAll('.pos-tag').forEach(addPosListeners);
+    }
+  }
+
+  // ===== 初始化 =====
+  document.addEventListener('DOMContentLoaded', function() {
+    initOrgTree();
+    // 拆分品级表第二列（主要官职）为独立标签
+    document.querySelectorAll('#tab-rank .rank-table td:nth-child(2)').forEach(splitPositions);
+    // 拆分外官俸禄表第一列为独立标签
+    document.querySelectorAll('#outer-salary-table td:first-child').forEach(splitPositions);
+  });
+  </script>
+</body>
+</html>

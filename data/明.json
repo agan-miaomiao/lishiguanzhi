@@ -1,0 +1,2330 @@
+{
+  "dynasty": "明",
+  "period": "1368–1644",
+  "capital": "南京（永乐后迁北京）",
+  "overview": {
+    "summary": "中国历史上由汉族建立的最后一个统一王朝。洪武十三年废中书省、罢丞相，六部直接对皇帝负责；永乐间设内阁，后演变为实际中枢；地方实行三司（布政使司、按察使司、都指挥使司）分权制。",
+    "rankSystem": "九品十八级（每品分正、从，共十八级），未入流",
+    "salarySystem": "明行俸禄制，以米（石）计算，外官无养廉银",
+    "feature": "内阁制、六部直奏制、都察院制、三司制、卫所制"
+  },
+  "organization": {
+    "name": "皇帝",
+    "title": "大明皇帝",
+    "desc": "最高统治者，乾纲独断",
+    "children": [
+      {
+        "type": "group",
+        "name": "三公三孤",
+        "title": "荣誉虚衔（无实职、无属官）",
+        "children": [
+          {
+            "name": "太师",
+            "title": "三公之首",
+            "rank": "正一品",
+            "children": []
+          },
+          {
+            "name": "太傅",
+            "title": "三公之一",
+            "rank": "正一品",
+            "children": []
+          },
+          {
+            "name": "太保",
+            "title": "三公之一",
+            "rank": "正一品",
+            "children": []
+          },
+          {
+            "name": "少师",
+            "title": "三孤之一",
+            "rank": "从一品",
+            "children": []
+          },
+          {
+            "name": "少傅",
+            "title": "三孤之一",
+            "rank": "从一品",
+            "children": []
+          },
+          {
+            "name": "少保",
+            "title": "三孤之一",
+            "rank": "从一品",
+            "children": []
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "内廷",
+        "title": "宫中 · 皇室事务",
+        "children": [
+          {
+            "name": "宗人府",
+            "title": "皇族宗室事务",
+            "children": [
+              {
+                "name": "宗令",
+                "title": "府最高",
+                "rank": "正一品",
+                "children": [
+                  {
+                    "name": "左右宗正",
+                    "title": "宗令副手",
+                    "rank": "正一品",
+                    "children": [
+                      {
+                        "name": "府丞",
+                        "title": "事务总管",
+                        "rank": "正三品",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "詹事府",
+            "title": "太子宫事务",
+            "children": [
+              {
+                "name": "詹事",
+                "title": "府最高",
+                "rank": "正三品",
+                "children": [
+                  {
+                    "name": "少詹事",
+                    "title": "府副",
+                    "rank": "从二品",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "外朝文官",
+        "title": "行政中枢 · 中央官署",
+        "children": [
+          {
+            "type": "group",
+            "name": "内阁",
+            "title": "皇帝秘书顾问机构·后演变为实际中枢",
+            "children": [
+              {
+                "name": "内阁大学士",
+                "title": "入阁参预机务",
+                "rank": "从二品",
+                "officeHolders": [
+                  {
+                    "name": "杨廷和",
+                    "start": 1507,
+                    "end": 1517,
+                    "detail": "正德、嘉靖初首辅，除弊政，迎立世宗"
+                  },
+                  {
+                    "name": "夏言",
+                    "start": 1539,
+                    "end": 1548,
+                    "detail": "内阁首辅，议礼得宠，后被严嵩陷害致死"
+                  },
+                  {
+                    "name": "严嵩",
+                    "start": 1542,
+                    "end": 1562,
+                    "detail": "内阁首辅，专权二十年，吞没军饷"
+                  },
+                  {
+                    "name": "徐阶",
+                    "start": 1562,
+                    "end": 1568,
+                    "detail": "内阁首辅，扳倒严嵩，提拔张居正"
+                  },
+                  {
+                    "name": "高拱",
+                    "start": 1568,
+                    "end": 1572,
+                    "detail": "内阁首辅，推行隆庆开关，整顿吏治"
+                  },
+                  {
+                    "name": "张居正",
+                    "start": 1572,
+                    "end": 1582,
+                    "detail": "内阁首辅，推行万历新政、一条鞭法、考成法"
+                  }
+                ],
+                "children": [
+                  {
+                    "name": "学士",
+                    "title": "阁臣属官",
+                    "rank": "从五品",
+                    "children": [
+                      {
+                        "name": "侍读学士",
+                        "title": "典校经史",
+                        "rank": "正四品",
+                        "children": []
+                      },
+                      {
+                        "name": "侍讲学士",
+                        "title": "经筵讲官",
+                        "rank": "正四品",
+                        "children": [
+                          {
+                            "name": "中书",
+                            "title": "撰拟文书",
+                            "rank": "从七品",
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "六部",
+            "title": "中央行政执行",
+            "children": [
+              {
+                "name": "吏部",
+                "title": "文选·铨叙·考功",
+                "children": [
+                  {
+                    "name": "尚书",
+                    "title": "部长",
+                    "rank": "正二品",
+                    "officeHolders": [
+                      {
+                        "name": "王直",
+                        "start": 1443,
+                        "end": 1449,
+                        "detail": "吏部尚书，十四年掌铨选，名望甚高"
+                      },
+                      {
+                        "name": "严嵩",
+                        "start": 1540,
+                        "end": 1542,
+                        "detail": "吏部尚书，后入阁为首辅"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "name": "左右侍郎",
+                        "title": "副部长",
+                        "rank": "正三品",
+                        "children": [
+                          {
+                            "name": "郎中",
+                            "title": "各司主官",
+                            "rank": "正五品",
+                            "children": [
+                              {
+                                "name": "员外郎",
+                                "title": "各司副官",
+                                "rank": "从五品",
+                                "children": [
+                                  {
+                                    "name": "主事",
+                                    "title": "各司属官",
+                                    "rank": "正六品",
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "户部",
+                "title": "财政·户籍·田赋",
+                "children": [
+                  {
+                    "name": "尚书",
+                    "title": "部长",
+                    "rank": "正二品",
+                    "children": [
+                      {
+                        "name": "左右侍郎",
+                        "title": "副部长",
+                        "rank": "正三品",
+                        "children": [
+                          {
+                            "name": "十三清吏司郎中",
+                            "title": "按省分设郎中",
+                            "rank": "正五品",
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "礼部",
+                "title": "礼仪·科举·四夷",
+                "children": [
+                  {
+                    "name": "尚书",
+                    "title": "部长",
+                    "rank": "正二品",
+                    "children": [
+                      {
+                        "name": "左右侍郎",
+                        "title": "副部长",
+                        "rank": "正三品",
+                        "children": [
+                          {
+                            "name": "郎中",
+                            "title": "各司主官",
+                            "rank": "正五品",
+                            "children": [
+                              {
+                                "name": "员外郎",
+                                "title": "各司副官",
+                                "rank": "从五品",
+                                "children": [
+                                  {
+                                    "name": "主事",
+                                    "title": "各司属官",
+                                    "rank": "正六品",
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "兵部",
+                "title": "军事行政·武选",
+                "children": [
+                  {
+                    "name": "尚书",
+                    "title": "部长",
+                    "rank": "正二品",
+                    "officeHolders": [
+                      {
+                        "name": "于谦",
+                        "start": 1449,
+                        "end": 1457,
+                        "detail": "兵部尚书，北京保卫战击败瓦剌，后被冤杀"
+                      }
+                    ],
+                    "children": [
+                      {
+                        "name": "左右侍郎",
+                        "title": "副部长",
+                        "rank": "正三品",
+                        "children": [
+                          {
+                            "name": "郎中",
+                            "title": "各司主官",
+                            "rank": "正五品",
+                            "children": [
+                              {
+                                "name": "员外郎",
+                                "title": "各司副官",
+                                "rank": "从五品",
+                                "children": [
+                                  {
+                                    "name": "主事",
+                                    "title": "各司属官",
+                                    "rank": "正六品",
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "刑部",
+                "title": "刑法·诉讼",
+                "children": [
+                  {
+                    "name": "尚书",
+                    "title": "部长",
+                    "rank": "正二品",
+                    "children": [
+                      {
+                        "name": "左右侍郎",
+                        "title": "副部长",
+                        "rank": "正三品",
+                        "children": [
+                          {
+                            "name": "十三清吏司郎中",
+                            "title": "按省分设郎中",
+                            "rank": "正五品",
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "工部",
+                "title": "工程·营造·水利",
+                "children": [
+                  {
+                    "name": "尚书",
+                    "title": "部长",
+                    "rank": "正二品",
+                    "children": [
+                      {
+                        "name": "左右侍郎",
+                        "title": "副部长",
+                        "rank": "正三品",
+                        "children": [
+                          {
+                            "name": "郎中",
+                            "title": "各司主官",
+                            "rank": "正五品",
+                            "children": [
+                              {
+                                "name": "员外郎",
+                                "title": "各司副官",
+                                "rank": "从五品",
+                                "children": [
+                                  {
+                                    "name": "主事",
+                                    "title": "各司属官",
+                                    "rank": "正六品",
+                                    "children": []
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "都察院",
+            "title": "最高监察·与刑部、大理寺合称三法司",
+            "children": [
+              {
+                "name": "左右都御史",
+                "title": "院长",
+                "rank": "正二品",
+                "officeHolders": [
+                  {
+                    "name": "顾佐",
+                    "start": 1428,
+                    "end": 1436,
+                    "detail": "右都御史、左都御史，刚直不挠，朝纲肃然，人称顾独坐"
+                  },
+                  {
+                    "name": "海瑞",
+                    "start": 1585,
+                    "end": 1587,
+                    "detail": "南京右都御史，著名清官，谥忠介"
+                  }
+                ],
+                "children": [
+                  {
+                    "name": "左右副都御史",
+                    "title": "副院长",
+                    "rank": "从二品",
+                    "children": [
+                      {
+                        "name": "佥都御史",
+                        "title": "院属中级",
+                        "rank": "正三品",
+                        "children": [
+                          {
+                            "name": "十三道监察御史",
+                            "title": "各省监察",
+                            "rank": "正七品",
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "通政司",
+            "title": "公文传递·内外奏章",
+            "children": [
+              {
+                "name": "通政使",
+                "title": "司正",
+                "rank": "从二品",
+                "children": [
+                  {
+                    "name": "副使",
+                    "title": "司副",
+                    "rank": "正四品",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "大理寺",
+            "title": "审判复核",
+            "children": [
+              {
+                "name": "大理寺卿",
+                "title": "寺正",
+                "rank": "从二品",
+                "children": [
+                  {
+                    "name": "左右少卿",
+                    "title": "寺副",
+                    "rank": "正四品",
+                    "children": [
+                      {
+                        "name": "左右寺丞",
+                        "title": "审判官",
+                        "rank": "正六品",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "翰林院",
+            "title": "储才修史·词臣",
+            "children": [
+              {
+                "name": "掌院学士",
+                "title": "院长",
+                "rank": "从二品",
+                "children": [
+                  {
+                    "name": "侍读学士",
+                    "title": "侍读",
+                    "rank": "正四品",
+                    "children": []
+                  },
+                  {
+                    "name": "侍讲学士",
+                    "title": "侍讲",
+                    "rank": "正四品",
+                    "children": [
+                      {
+                        "name": "修撰",
+                        "title": "修史（状元授此职）",
+                        "rank": "从六品",
+                        "children": []
+                      },
+                      {
+                        "name": "编修",
+                        "title": "编纂（榜眼探花授此）",
+                        "rank": "正七品",
+                        "children": []
+                      },
+                      {
+                        "name": "检讨",
+                        "title": "检阅",
+                        "rank": "从七品",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "国子监",
+            "title": "最高学府",
+            "children": [
+              {
+                "name": "祭酒",
+                "title": "校长",
+                "rank": "从三品",
+                "children": [
+                  {
+                    "name": "司业",
+                    "title": "副校长",
+                    "rank": "正四品",
+                    "children": []
+                  },
+                  {
+                    "name": "博士",
+                    "title": "教授",
+                    "rank": "正六品",
+                    "children": []
+                  },
+                  {
+                    "name": "助教",
+                    "title": "讲师",
+                    "rank": "正八品",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "太常寺",
+            "title": "祭祀礼乐",
+            "children": [
+              {
+                "name": "太常寺卿",
+                "title": "寺正",
+                "rank": "正三品",
+                "children": [
+                  {
+                    "name": "少卿",
+                    "title": "寺副",
+                    "rank": "从三品",
+                    "children": [
+                      {
+                        "name": "博士",
+                        "title": "祭祀礼仪",
+                        "rank": "从八品",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "光禄寺",
+            "title": "宴会供品",
+            "children": [
+              {
+                "name": "光禄寺卿",
+                "title": "寺正",
+                "rank": "从三品",
+                "children": [
+                  {
+                    "name": "少卿",
+                    "title": "寺副",
+                    "rank": "从三品",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "鸿胪寺",
+            "title": "朝会礼仪",
+            "children": [
+              {
+                "name": "鸿胪寺卿",
+                "title": "寺正",
+                "rank": "正四品",
+                "children": [
+                  {
+                    "name": "少卿",
+                    "title": "寺副",
+                    "rank": "从四品",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "太仆寺",
+            "title": "马政",
+            "children": [
+              {
+                "name": "太仆寺卿",
+                "title": "寺正",
+                "rank": "从三品",
+                "children": [
+                  {
+                    "name": "少卿",
+                    "title": "寺副",
+                    "rank": "从三品",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "六科",
+            "title": "谏官·监察六部",
+            "children": [
+              {
+                "name": "都给事中",
+                "title": "各科长官",
+                "rank": "从四品",
+                "children": [
+                  {
+                    "name": "左右给事中",
+                    "title": "各科副官",
+                    "rank": "从七品",
+                    "children": [
+                      {
+                        "name": "给事中",
+                        "title": "监察言官",
+                        "rank": "从七品",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "钦天监",
+            "title": "天文历法",
+            "children": [
+              {
+                "name": "监正",
+                "title": "监最高",
+                "rank": "正六品",
+                "children": [
+                  {
+                    "name": "监副",
+                    "title": "监副",
+                    "rank": "从六品",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "太医院",
+            "title": "宫廷医疗",
+            "children": [
+              {
+                "name": "院使",
+                "title": "院最高",
+                "rank": "正六品",
+                "children": [
+                  {
+                    "name": "院判",
+                    "title": "院副",
+                    "rank": "正六品",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "武官系统",
+        "title": "军事武装",
+        "children": [
+          {
+            "type": "group",
+            "name": "五军都督府",
+            "title": "全国军籍·训练",
+            "children": [
+              {
+                "name": "左右都督",
+                "title": "府最高",
+                "rank": "正一品",
+                "children": [
+                  {
+                    "name": "都指挥使",
+                    "title": "都司长官",
+                    "rank": "正二品",
+                    "children": [
+                      {
+                        "name": "都指挥同知",
+                        "title": "都司副",
+                        "rank": "从二品",
+                        "children": [
+                          {
+                            "name": "都指挥佥事",
+                            "title": "都司属官",
+                            "rank": "正三品",
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "锦衣卫",
+            "title": "侍卫·缉捕·诏狱",
+            "children": [
+              {
+                "name": "指挥使",
+                "title": "卫最高",
+                "rank": "正三品",
+                "officeHolders": [
+                  {
+                    "name": "纪纲",
+                    "start": 1402,
+                    "end": 1416,
+                    "detail": "永乐年间锦衣卫指挥使，权倾一时，后谋逆被凌迟"
+                  },
+                  {
+                    "name": "陆炳",
+                    "start": 1539,
+                    "end": 1560,
+                    "detail": "嘉靖年间锦衣卫都督，权势极盛，擅权纳贿"
+                  },
+                  {
+                    "name": "田尔耕",
+                    "start": 1624,
+                    "end": 1627,
+                    "detail": "天启年间掌锦衣卫，魏忠贤爪牙，屡兴大狱"
+                  }
+                ],
+                "children": [
+                  {
+                    "name": "千户",
+                    "title": "卫所军官（统兵1120人）",
+                    "rank": "正五品",
+                    "children": [
+                      {
+                        "name": "百户",
+                        "title": "卫所军官（统兵112人）",
+                        "rank": "正六品",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "name": "京卫指挥使",
+            "title": "京畿卫所",
+            "children": [
+              {
+                "name": "千户",
+                "title": "卫所军官",
+                "rank": "正五品",
+                "children": [
+                  {
+                    "name": "百户",
+                    "title": "卫所军官",
+                    "rank": "正六品",
+                    "children": []
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "type": "group",
+        "name": "地方行政",
+        "title": "两京·十三省",
+        "children": [
+          {
+            "type": "group",
+            "name": "两京",
+            "title": "京师·南京",
+            "children": [
+              {
+                "name": "顺天府",
+                "title": "京师（北京）",
+                "children": [
+                  {
+                    "name": "府尹",
+                    "title": "府最高",
+                    "rank": "正三品",
+                    "children": [
+                      {
+                        "name": "府丞",
+                        "title": "佐贰",
+                        "rank": "正四品",
+                        "children": []
+                      },
+                      {
+                        "name": "治中",
+                        "title": "府属官",
+                        "rank": "正五品",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              },
+              {
+                "name": "应天府",
+                "title": "南京",
+                "children": [
+                  {
+                    "name": "府尹",
+                    "title": "府最高",
+                    "rank": "正三品",
+                    "children": [
+                      {
+                        "name": "府丞",
+                        "title": "佐贰",
+                        "rank": "正四品",
+                        "children": []
+                      },
+                      {
+                        "name": "治中",
+                        "title": "府属官",
+                        "rank": "正五品",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "十三布政使司",
+            "title": "省一级行政",
+            "children": [
+              {
+                "name": "布政使",
+                "title": "一省民政长官",
+                "rank": "从二品",
+                "children": [
+                  {
+                    "name": "参政",
+                    "title": "布政司属官",
+                    "rank": "从三品",
+                    "children": [
+                      {
+                        "name": "参议",
+                        "title": "布政司属官",
+                        "rank": "正四品",
+                        "children": [
+                          {
+                            "name": "府",
+                            "title": "地级行政",
+                            "children": [
+                              {
+                                "name": "知府",
+                                "title": "府长官",
+                                "rank": "正四品",
+                                "children": [
+                                  {
+                                    "name": "同知",
+                                    "title": "府佐贰",
+                                    "rank": "正五品",
+                                    "children": [
+                                      {
+                                        "name": "通判",
+                                        "title": "府佐贰兼监察",
+                                        "rank": "正六品",
+                                        "children": [
+                                          {
+                                            "name": "知州",
+                                            "title": "州长官",
+                                            "rank": "从五品",
+                                            "children": [
+                                              {
+                                                "name": "州同",
+                                                "title": "州佐贰",
+                                                "rank": "从六品",
+                                                "children": [
+                                                  {
+                                                    "name": "知县",
+                                                    "title": "县长官",
+                                                    "rank": "正七品",
+                                                    "children": [
+                                                      {
+                                                        "name": "县丞",
+                                                        "title": "县佐贰",
+                                                        "rank": "正八品",
+                                                        "children": [
+                                                          {
+                                                            "name": "主簿",
+                                                            "title": "典领文书",
+                                                            "rank": "正九品",
+                                                            "children": []
+                                                          },
+                                                          {
+                                                            "name": "典史",
+                                                            "title": "公安缉捕",
+                                                            "rank": "从九品",
+                                                            "children": []
+                                                          },
+                                                          {
+                                                            "name": "巡检",
+                                                            "title": "治安巡逻",
+                                                            "rank": "正九品",
+                                                            "children": []
+                                                          },
+                                                          {
+                                                            "name": "驿丞",
+                                                            "title": "驿站管理",
+                                                            "rank": "从九品",
+                                                            "children": []
+                                                          }
+                                                        ]
+                                                      }
+                                                    ]
+                                                  }
+                                                ]
+                                              }
+                                            ]
+                                          }
+                                        ]
+                                      }
+                                    ]
+                                  }
+                                ]
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "按察使司",
+            "title": "一省司法·监察",
+            "children": [
+              {
+                "name": "按察使",
+                "title": "按察司长官",
+                "rank": "正三品",
+                "children": [
+                  {
+                    "name": "副使",
+                    "title": "按察司副",
+                    "rank": "正四品",
+                    "children": [
+                      {
+                        "name": "佥事",
+                        "title": "按察司属官",
+                        "rank": "正五品",
+                        "children": []
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "type": "group",
+            "name": "都指挥使司",
+            "title": "一省军务（都司）",
+            "children": [
+              {
+                "name": "都指挥使",
+                "title": "都司长官",
+                "rank": "正二品",
+                "children": [
+                  {
+                    "name": "卫",
+                    "title": "卫级建制（5600人）",
+                    "children": [
+                      {
+                        "name": "千户所",
+                        "title": "千户所（1120人）",
+                        "children": [
+                          {
+                            "name": "百户所",
+                            "title": "百户所（112人）",
+                            "children": []
+                          }
+                        ]
+                      }
+                    ]
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "rankTables": {
+    "文职京官": [
+      {
+        "rank": "正一品",
+        "titles": "太师、太傅、太保",
+        "notes": "最高荣誉衔，极少实授"
+      },
+      {
+        "rank": "从一品",
+        "titles": "少师、少傅、少保、太子太师、太子太傅、太子太保、宗人府宗令",
+        "notes": "三孤及加官赠官"
+      },
+      {
+        "rank": "正二品",
+        "titles": "太子少师、太子少傅、太子少保、六部尚书、都察院左右都御史、詹事",
+        "notes": "六部尚书为实际最高行政长官"
+      },
+      {
+        "rank": "从二品",
+        "titles": "内阁大学士、翰林院掌院学士、都察院左右副都御史、通政使、大理寺卿、詹事府少詹事",
+        "notes": "大学士品级虽低于尚书，但权重"
+      },
+      {
+        "rank": "正三品",
+        "titles": "六部侍郎、光禄寺卿、太仆寺卿、太常寺卿、佥都御史、顺天府/应天府府尹、祭酒",
+        "notes": ""
+      },
+      {
+        "rank": "从三品",
+        "titles": "光禄寺少卿、太仆寺少卿、太常寺少卿、鸿胪寺卿、各寺少卿、府丞",
+        "notes": ""
+      },
+      {
+        "rank": "正四品",
+        "titles": "国子监司业、内阁侍读学士、侍讲学士、通政司副使、大理寺少卿",
+        "notes": ""
+      },
+      {
+        "rank": "从四品",
+        "titles": "修撰、鸿胪寺少卿、都给事中",
+        "notes": ""
+      },
+      {
+        "rank": "正五品",
+        "titles": "翰林院学士、六部郎中、员外郎、监察御史、给事中",
+        "notes": ""
+      },
+      {
+        "rank": "从五品",
+        "titles": "翰林院侍读、侍讲、六部员外郎、主事",
+        "notes": ""
+      },
+      {
+        "rank": "正六品",
+        "titles": "大理寺丞、国子监博士、助教、六部主事、院判、钦天监监正",
+        "notes": ""
+      },
+      {
+        "rank": "从六品",
+        "titles": "翰林院修撰、光禄寺署正、钦天监监副",
+        "notes": "状元授修撰"
+      },
+      {
+        "rank": "正七品",
+        "titles": "翰林院编修、都给事中、监察御史、通政司知事",
+        "notes": "榜眼探花授编修"
+      },
+      {
+        "rank": "从七品",
+        "titles": "翰林院检讨、中书、给事中",
+        "notes": ""
+      },
+      {
+        "rank": "正八品",
+        "titles": "国子监助教、翰林院典籍、太医院御医、钦天监主簿",
+        "notes": ""
+      },
+      {
+        "rank": "从八品",
+        "titles": "太常寺博士、鸿胪寺主簿",
+        "notes": ""
+      },
+      {
+        "rank": "正九品",
+        "titles": "翰林院侍诏、司牲局大使",
+        "notes": ""
+      },
+      {
+        "rank": "从九品",
+        "titles": "翰林院侍诏、太常寺司乐、鸿胪寺鸣赞",
+        "notes": ""
+      }
+    ],
+    "文职外官": [
+      {
+        "rank": "正二品",
+        "titles": "左右都督",
+        "notes": "五军都督府长官"
+      },
+      {
+        "rank": "从二品",
+        "titles": "布政使",
+        "notes": "一省民政长官"
+      },
+      {
+        "rank": "正三品",
+        "titles": "按察使、都指挥使、府尹",
+        "notes": "按察使掌司法，都指挥使掌军务"
+      },
+      {
+        "rank": "从三品",
+        "titles": "参政、都指挥同知",
+        "notes": "参赞政务"
+      },
+      {
+        "rank": "正四品",
+        "titles": "知府、卫指挥使、参议、都指挥佥事",
+        "notes": "知府掌一府"
+      },
+      {
+        "rank": "从四品",
+        "titles": "盐运使、宣慰使",
+        "notes": ""
+      },
+      {
+        "rank": "正五品",
+        "titles": "同知、卫指挥同知、宣慰同知",
+        "notes": "同知为知府佐贰"
+      },
+      {
+        "rank": "从五品",
+        "titles": "知州、盐运副使",
+        "notes": "掌一州政务"
+      },
+      {
+        "rank": "正六品",
+        "titles": "通判、京县知县、千户",
+        "notes": "通判分掌粮盐、水利"
+      },
+      {
+        "rank": "从六品",
+        "titles": "州同、卫经历",
+        "notes": ""
+      },
+      {
+        "rank": "正七品",
+        "titles": "知县、府学教授、百户",
+        "notes": "亲民之官，一县之长"
+      },
+      {
+        "rank": "从七品",
+        "titles": "州判、县学教谕",
+        "notes": ""
+      },
+      {
+        "rank": "正八品",
+        "titles": "县丞、府学训导",
+        "notes": "知县佐贰"
+      },
+      {
+        "rank": "从八品",
+        "titles": "县丞、州学正",
+        "notes": ""
+      },
+      {
+        "rank": "正九品",
+        "titles": "主簿、巡检",
+        "notes": "掌簿记、治安"
+      },
+      {
+        "rank": "从九品",
+        "titles": "典史、驿丞、闸官",
+        "notes": "未入流实同从九品"
+      }
+    ],
+    "武职京官": [
+      {
+        "rank": "正一品",
+        "titles": "左右都督（五军都督府）",
+        "notes": "五军都督府最高长官"
+      },
+      {
+        "rank": "从一品",
+        "titles": "都督同知",
+        "notes": "五军都督府副长官"
+      },
+      {
+        "rank": "正二品",
+        "titles": "都督佥事、锦衣卫指挥使",
+        "notes": ""
+      },
+      {
+        "rank": "从二品",
+        "titles": "京卫指挥使",
+        "notes": "京畿卫所长官"
+      },
+      {
+        "rank": "正三品",
+        "titles": "京卫指挥同知",
+        "notes": ""
+      },
+      {
+        "rank": "从三品",
+        "titles": "京卫指挥佥事",
+        "notes": ""
+      },
+      {
+        "rank": "正四品",
+        "titles": "千户",
+        "notes": "统兵1120人"
+      },
+      {
+        "rank": "从四品",
+        "titles": "副千户",
+        "notes": ""
+      },
+      {
+        "rank": "正五品",
+        "titles": "镇抚",
+        "notes": ""
+      },
+      {
+        "rank": "从五品",
+        "titles": "百户",
+        "notes": "统兵112人"
+      },
+      {
+        "rank": "正六品",
+        "titles": "试百户",
+        "notes": ""
+      },
+      {
+        "rank": "从六品",
+        "titles": "总旗",
+        "notes": "统兵50人"
+      },
+      {
+        "rank": "正七品",
+        "titles": "小旗",
+        "notes": "统兵10人"
+      }
+    ],
+    "武职外官": [
+      {
+        "rank": "正二品",
+        "titles": "都指挥使",
+        "notes": "都指挥使司长官"
+      },
+      {
+        "rank": "从二品",
+        "titles": "都指挥同知",
+        "notes": ""
+      },
+      {
+        "rank": "正三品",
+        "titles": "都指挥佥事",
+        "notes": ""
+      },
+      {
+        "rank": "从三品",
+        "titles": "卫指挥使",
+        "notes": "卫级长官"
+      },
+      {
+        "rank": "正四品",
+        "titles": "卫指挥同知",
+        "notes": ""
+      },
+      {
+        "rank": "从四品",
+        "titles": "卫指挥佥事",
+        "notes": ""
+      },
+      {
+        "rank": "正五品",
+        "titles": "千户",
+        "notes": "千户所长官"
+      },
+      {
+        "rank": "从五品",
+        "titles": "副千户",
+        "notes": ""
+      },
+      {
+        "rank": "正六品",
+        "titles": "百户",
+        "notes": "百户所长官"
+      },
+      {
+        "rank": "从六品",
+        "titles": "总旗",
+        "notes": "统兵50人"
+      },
+      {
+        "rank": "正七品",
+        "titles": "小旗",
+        "notes": "统兵10人"
+      }
+    ]
+  },
+  "salaryTables": {
+    "京官俸禄": [
+      {
+        "rank": "正一品",
+        "silver": 0,
+        "rice": 1044,
+        "display": "1044石",
+        "total": "约1044石",
+        "modern": "≈104.4万元"
+      },
+      {
+        "rank": "从一品",
+        "silver": 0,
+        "rice": 888,
+        "display": "888石",
+        "total": "约888石",
+        "modern": "≈88.8万元"
+      },
+      {
+        "rank": "正二品",
+        "silver": 0,
+        "rice": 732,
+        "display": "732石",
+        "total": "约732石",
+        "modern": "≈73.2万元"
+      },
+      {
+        "rank": "从二品",
+        "silver": 0,
+        "rice": 576,
+        "display": "576石",
+        "total": "约576石",
+        "modern": "≈57.6万元"
+      },
+      {
+        "rank": "正三品",
+        "silver": 0,
+        "rice": 420,
+        "display": "420石",
+        "total": "约420石",
+        "modern": "≈42.0万元"
+      },
+      {
+        "rank": "从三品",
+        "silver": 0,
+        "rice": 312,
+        "display": "312石",
+        "total": "约312石",
+        "modern": "≈31.2万元"
+      },
+      {
+        "rank": "正四品",
+        "silver": 0,
+        "rice": 288,
+        "display": "288石",
+        "total": "约288石",
+        "modern": "≈28.8万元"
+      },
+      {
+        "rank": "从四品",
+        "silver": 0,
+        "rice": 252,
+        "display": "252石",
+        "total": "约252石",
+        "modern": "≈25.2万元"
+      },
+      {
+        "rank": "正五品",
+        "silver": 0,
+        "rice": 192,
+        "display": "192石",
+        "total": "约192石",
+        "modern": "≈19.2万元"
+      },
+      {
+        "rank": "从五品",
+        "silver": 0,
+        "rice": 168,
+        "display": "168石",
+        "total": "约168石",
+        "modern": "≈16.8万元"
+      },
+      {
+        "rank": "正六品",
+        "silver": 0,
+        "rice": 120,
+        "display": "120石",
+        "total": "约120石",
+        "modern": "≈12.0万元"
+      },
+      {
+        "rank": "从六品",
+        "silver": 0,
+        "rice": 96,
+        "display": "96石",
+        "total": "约96石",
+        "modern": "≈9.6万元"
+      },
+      {
+        "rank": "正七品",
+        "silver": 0,
+        "rice": 90,
+        "display": "90石",
+        "total": "约90石",
+        "modern": "≈9.0万元"
+      },
+      {
+        "rank": "从七品",
+        "silver": 0,
+        "rice": 84,
+        "display": "84石",
+        "total": "约84石",
+        "modern": "≈8.4万元"
+      },
+      {
+        "rank": "正八品",
+        "silver": 0,
+        "rice": 78,
+        "display": "78石",
+        "total": "约78石",
+        "modern": "≈7.8万元"
+      },
+      {
+        "rank": "从八品",
+        "silver": 0,
+        "rice": 72,
+        "display": "72石",
+        "total": "约72石",
+        "modern": "≈7.2万元"
+      },
+      {
+        "rank": "正九品",
+        "silver": 0,
+        "rice": 66,
+        "display": "66石",
+        "total": "约66石",
+        "modern": "≈6.6万元"
+      },
+      {
+        "rank": "从九品",
+        "silver": 0,
+        "rice": 60,
+        "display": "60石",
+        "total": "约60石",
+        "modern": "≈6.0万元"
+      }
+    ],
+    "外官俸禄": [
+      {
+        "rank": "从二品",
+        "base": "150石（布政使）",
+        "yanglai": "—",
+        "total": "约150石",
+        "modern": "≈15.0万元"
+      },
+      {
+        "rank": "正三品",
+        "base": "130石（按察使）",
+        "yanglai": "—",
+        "total": "约130石",
+        "modern": "≈13.0万元"
+      },
+      {
+        "rank": "正四品",
+        "base": "100石（知府）",
+        "yanglai": "—",
+        "total": "约100石",
+        "modern": "≈10.0万元"
+      },
+      {
+        "rank": "正七品",
+        "base": "60石（知县）",
+        "yanglai": "—",
+        "total": "约60石",
+        "modern": "≈6.0万元"
+      }
+    ]
+  },
+  "positionEvolution": {
+    "太师": {
+      "modern": "荣誉头衔",
+      "desc": "正一品，三公之首，但多为虚衔",
+      "evolution": {
+        "商周": "始置",
+        "秦": "秦不置",
+        "汉": "上公，位在三公之上",
+        "明": "正一品，加官赠官"
+      }
+    },
+    "太傅": {
+      "modern": "荣誉头衔",
+      "desc": "正一品，三公之一，辅导太子，多为虚衔",
+      "evolution": {
+        "商周": "始置",
+        "汉": "上公",
+        "明": "正一品，加官赠官"
+      }
+    },
+    "太保": {
+      "modern": "荣誉头衔",
+      "desc": "正一品，三公之一，多为虚衔",
+      "evolution": {
+        "商周": "始置",
+        "明": "正一品，加官赠官"
+      }
+    },
+    "少师": {
+      "modern": "荣誉头衔",
+      "desc": "从一品，三孤之一",
+      "evolution": {
+        "明": "从一品，加官赠官"
+      }
+    },
+    "少傅": {
+      "modern": "荣誉头衔",
+      "desc": "从一品，三孤之一",
+      "evolution": {
+        "明": "从一品，加官赠官"
+      }
+    },
+    "少保": {
+      "modern": "荣誉头衔",
+      "desc": "从一品，三孤之一",
+      "evolution": {
+        "明": "从一品，加官赠官"
+      }
+    },
+    "太子太师": {
+      "modern": "太子导师",
+      "desc": "从一品，辅导太子",
+      "evolution": {
+        "明": "从一品，加官赠官"
+      }
+    },
+    "尚书": {
+      "modern": "部长",
+      "desc": "六部最高长官",
+      "evolution": {
+        "秦": "九卿属官",
+        "汉": "六曹尚书",
+        "隋唐": "尚书省长官（正三品）",
+        "宋": "正二品",
+        "明": "正二品，洪武十三年后直接对皇帝负责"
+      }
+    },
+    "侍郎": {
+      "modern": "副部长",
+      "desc": "六部副长官",
+      "evolution": {
+        "隋": "始置（正四品）",
+        "唐": "正四品",
+        "宋": "从三品",
+        "明": "正三品"
+      }
+    },
+    "郎中": {
+      "modern": "司长",
+      "desc": "部内各司长官",
+      "evolution": {
+        "汉": "尚书属官",
+        "隋": "各部司长官",
+        "唐": "从五品",
+        "宋": "正六品",
+        "明": "正五品"
+      }
+    },
+    "内阁大学士": {
+      "modern": "总理级顾问",
+      "desc": "入阁参与机务",
+      "evolution": {
+        "明": "洪武十五年始置，初为五品，后权重"
+      },
+      "officeHolders": [
+        {
+          "name": "杨廷和",
+          "start": 1507,
+          "end": 1517,
+          "detail": "诛杀刘瑾，嘉靖初年定策"
+        },
+        {
+          "name": "夏言",
+          "start": 1539,
+          "end": 1548,
+          "detail": "明代第一能臣，后为严嵩所害"
+        },
+        {
+          "name": "严嵩",
+          "start": 1542,
+          "end": 1562,
+          "detail": "擅权二十载，明代第一奸臣"
+        },
+        {
+          "name": "徐阶",
+          "start": 1562,
+          "end": 1568,
+          "detail": "扳倒严嵩，隆庆新政"
+        },
+        {
+          "name": "高拱",
+          "start": 1568,
+          "end": 1572,
+          "detail": "隆庆改革，俺答封贡"
+        },
+        {
+          "name": "张居正",
+          "start": 1572,
+          "end": 1582,
+          "detail": "万历新政，一条鞭法"
+        }
+      ]
+    },
+    "学士": {
+      "modern": "秘书",
+      "desc": "殿阁大学士属官",
+      "evolution": {
+        "明": "从五品"
+      }
+    },
+    "侍读学士": {
+      "modern": "皇帝侍读",
+      "desc": "为皇帝讲读经史",
+      "evolution": {
+        "唐": "始置",
+        "明": "从五品"
+      }
+    },
+    "中书": {
+      "modern": "秘书",
+      "desc": "掌书写机密文书",
+      "evolution": {
+        "明": "从七品"
+      }
+    },
+    "左右都御史": {
+      "modern": "最高检察长",
+      "desc": "都察院长官",
+      "evolution": {
+        "明": "洪武十五年置，正二品"
+      },
+      "officeHolders": [
+        {
+          "name": "海瑞",
+          "start": 1585,
+          "end": 1587,
+          "detail": "海青天，抬棺上疏"
+        }
+      ]
+    },
+    "左右副都御史": {
+      "modern": "副检察长",
+      "desc": "都察院副长官",
+      "evolution": {
+        "明": "从二品"
+      }
+    },
+    "佥都御史": {
+      "modern": "检察委员",
+      "desc": "都察院中级官员",
+      "evolution": {
+        "明": "正三品"
+      }
+    },
+    "十三道监察御史": {
+      "modern": "监察官",
+      "desc": "各道监察御史",
+      "evolution": {
+        "明": "正七品，分巡十三省"
+      }
+    },
+    "通政使": {
+      "modern": "信访局长",
+      "desc": "通政司长官掌内外奏章",
+      "evolution": {
+        "明": "洪武十年置，从二品"
+      }
+    },
+    "大理寺卿": {
+      "modern": "最高法院院长",
+      "desc": "大理寺长官",
+      "evolution": {
+        "汉": "廷尉，九卿之一",
+        "北齐": "大理寺卿",
+        "明": "从二品"
+      }
+    },
+    "大理寺少卿": {
+      "modern": "副院长",
+      "desc": "大理寺副长官",
+      "evolution": {
+        "明": "正四品"
+      }
+    },
+    "大理寺丞": {
+      "modern": "审判官",
+      "desc": "大理寺司法官员",
+      "evolution": {
+        "明": "正六品"
+      }
+    },
+    "掌院学士": {
+      "modern": "翰林院长",
+      "desc": "翰林院长官",
+      "evolution": {
+        "明": "从二品"
+      }
+    },
+    "祭酒": {
+      "modern": "大学校长",
+      "desc": "国子监长官",
+      "evolution": {
+        "汉": "博士祭酒",
+        "明": "从三品"
+      }
+    },
+    "司业": {
+      "modern": "副校长",
+      "desc": "国子监副长官",
+      "evolution": {
+        "明": "正四品"
+      }
+    },
+    "博士": {
+      "modern": "教授",
+      "desc": "国子监教授官",
+      "evolution": {
+        "明": "正六品"
+      }
+    },
+    "助教": {
+      "modern": "讲师",
+      "desc": "国子监教学官",
+      "evolution": {
+        "明": "正八品"
+      }
+    },
+    "修撰": {
+      "modern": "编修",
+      "desc": "翰林院史官",
+      "evolution": {
+        "明": "从六品"
+      }
+    },
+    "编修": {
+      "modern": "编辑",
+      "desc": "翰林院史官",
+      "evolution": {
+        "明": "正七品"
+      }
+    },
+    "检讨": {
+      "modern": "编辑",
+      "desc": "翰林院史官",
+      "evolution": {
+        "明": "从七品"
+      }
+    },
+    "太常寺卿": {
+      "modern": "礼乐局长",
+      "desc": "太常寺长官掌祭祀礼乐",
+      "evolution": {
+        "明": "正三品"
+      }
+    },
+    "光禄寺卿": {
+      "modern": "后勤局长",
+      "desc": "光禄寺长官掌宴享祭祀",
+      "evolution": {
+        "明": "从三品"
+      }
+    },
+    "鸿胪寺卿": {
+      "modern": "礼宾司长",
+      "desc": "鸿胪寺长官掌朝会礼仪",
+      "evolution": {
+        "明": "正四品"
+      }
+    },
+    "太仆寺卿": {
+      "modern": "畜牧局长",
+      "desc": "太仆寺长官掌马政",
+      "evolution": {
+        "明": "从三品"
+      }
+    },
+    "都给事中": {
+      "modern": "纪检监察组长",
+      "desc": "六科各科都给事中",
+      "evolution": {
+        "明": "正七品"
+      }
+    },
+    "给事中": {
+      "modern": "纪检监察员",
+      "desc": "六科言官",
+      "evolution": {
+        "明": "从七品"
+      }
+    },
+    "詹事": {
+      "modern": "太子府长",
+      "desc": "詹事府长官掌太子宫事务",
+      "evolution": {
+        "明": "正三品"
+      }
+    },
+    "宗令": {
+      "modern": "宗族族长",
+      "desc": "宗人府掌皇族事务",
+      "evolution": {
+        "明": "正一品"
+      }
+    },
+    "兵部尚书": {
+      "modern": "国防部长",
+      "desc": "兵部长官掌武官选授",
+      "evolution": {
+        "明": "正二品"
+      },
+      "officeHolders": [
+        {
+          "name": "于谦",
+          "start": 1449,
+          "end": 1457,
+          "detail": "北京保卫战，挽救大明"
+        }
+      ]
+    },
+    "布政使": {
+      "modern": "省长",
+      "desc": "承宣布政使司长官掌一省民政",
+      "evolution": {
+        "明": "洪武九年置，从二品"
+      }
+    },
+    "参政": {
+      "modern": "副省长",
+      "desc": "布政使下属官员",
+      "evolution": {
+        "明": "从三品"
+      }
+    },
+    "参议": {
+      "modern": "厅长",
+      "desc": "布政使下属官员",
+      "evolution": {
+        "明": "正四品"
+      }
+    },
+    "知府": {
+      "modern": "地级市长",
+      "desc": "府长官掌一府政务",
+      "evolution": {
+        "唐": "府尹",
+        "宋": "知府",
+        "明": "正四品"
+      }
+    },
+    "同知": {
+      "modern": "副市长",
+      "desc": "府佐贰官",
+      "evolution": {
+        "宋": "同知",
+        "明": "正五品"
+      }
+    },
+    "通判": {
+      "modern": "副市长（监察）",
+      "desc": "府佐贰官，兼监察",
+      "evolution": {
+        "宋": "始置",
+        "明": "正六品"
+      }
+    },
+    "知州": {
+      "modern": "县级市长",
+      "desc": "州长官掌一州政务",
+      "evolution": {
+        "唐": "刺史",
+        "宋": "知州",
+        "明": "从五品"
+      }
+    },
+    "知县": {
+      "modern": "县长",
+      "desc": "县长官掌一县政务",
+      "evolution": {
+        "唐": "县令",
+        "宋": "知县",
+        "明": "正七品"
+      }
+    },
+    "县丞": {
+      "modern": "副县长",
+      "desc": "县佐贰官",
+      "evolution": {
+        "明": "正八品"
+      }
+    },
+    "主簿": {
+      "modern": "办公室主任",
+      "desc": "典领文书，勾稽簿籍",
+      "evolution": {
+        "明": "正九品"
+      }
+    },
+    "典史": {
+      "modern": "公安局长",
+      "desc": "县无丞簿时设",
+      "evolution": {
+        "明": "从九品"
+      }
+    },
+    "按察使": {
+      "modern": "省高院院长",
+      "desc": "提刑按察使司长官掌一省司法",
+      "evolution": {
+        "明": "洪武九年置，正三品"
+      }
+    },
+    "都指挥使": {
+      "modern": "省军区司令",
+      "desc": "都指挥使司长官掌一省军务",
+      "evolution": {
+        "明": "正二品"
+      }
+    },
+    "锦衣卫指挥使": {
+      "modern": "特勤局长",
+      "desc": "锦衣卫长官掌侍卫缉捕",
+      "evolution": {
+        "明": "洪武十五年置，正三品"
+      },
+      "officeHolders": [
+        {
+          "name": "纪纲",
+          "start": 1402,
+          "end": 1416,
+          "detail": "永乐锦衣卫，权倾朝野"
+        },
+        {
+          "name": "陆炳",
+          "start": 1539,
+          "end": 1560,
+          "detail": "明代最有权势的锦衣卫"
+        },
+        {
+          "name": "田尔耕",
+          "start": 1624,
+          "end": 1627,
+          "detail": "魏忠贤党羽，五彪之一"
+        }
+      ]
+    },
+    "左右都督": {
+      "modern": "元帅",
+      "desc": "五军都督府长官掌军籍",
+      "evolution": {
+        "明": "正一品"
+      }
+    },
+    "都指挥同知": {
+      "modern": "副司令",
+      "desc": "都指挥使司副长官",
+      "evolution": {
+        "明": "从二品"
+      }
+    },
+    "都指挥佥事": {
+      "modern": "参谋长",
+      "desc": "都指挥使司属官",
+      "evolution": {
+        "明": "正三品"
+      }
+    },
+    "千户": {
+      "modern": "团长",
+      "desc": "卫所制中级军官统兵1120人",
+      "evolution": {
+        "明": "正五品"
+      }
+    },
+    "百户": {
+      "modern": "连长",
+      "desc": "卫所制基层军官统兵112人",
+      "evolution": {
+        "明": "正六品"
+      }
+    },
+    "府尹": {
+      "modern": "直辖市长",
+      "desc": "顺天府/应天府长官",
+      "evolution": {
+        "明": "正三品"
+      }
+    },
+    "顺天府尹": {
+      "modern": "北京市长",
+      "desc": "京师顺天府长官",
+      "evolution": {
+        "明": "正三品"
+      }
+    },
+    "应天府尹": {
+      "modern": "南京市长",
+      "desc": "南京应天府长官",
+      "evolution": {
+        "明": "正三品"
+      }
+    },
+    "府丞": {
+      "modern": "副市长",
+      "desc": "府佐官",
+      "evolution": {
+        "明": "正四品"
+      }
+    },
+    "治中": {
+      "modern": "事务官",
+      "desc": "府属官",
+      "evolution": {
+        "明": "正五品"
+      }
+    },
+    "宗人府": {
+      "modern": "宗族事务部",
+      "desc": "掌皇族属籍、玉牒等事务",
+      "evolution": {
+        "明": "正一品衙门"
+      }
+    },
+    "詹事府": {
+      "modern": "太子办公厅",
+      "desc": "掌太子宫事务",
+      "evolution": {
+        "明": "正三品衙门"
+      }
+    },
+    "少詹事": {
+      "modern": "太子府副长",
+      "desc": "詹事府副长官",
+      "evolution": {
+        "明": "正四品"
+      }
+    },
+    "侍讲学士": {
+      "modern": "皇帝侍讲",
+      "desc": "为皇帝讲读经史",
+      "evolution": {
+        "唐": "始置",
+        "明": "从五品"
+      }
+    },
+    "主事": {
+      "modern": "处长",
+      "desc": "部司属官",
+      "evolution": {
+        "明": "正六品"
+      }
+    },
+    "左右侍郎": {
+      "modern": "副部长",
+      "desc": "六部副长官",
+      "evolution": {
+        "明": "正三品"
+      }
+    },
+    "员外郎": {
+      "modern": "副司长",
+      "desc": "部内各司副长官",
+      "evolution": {
+        "隋": "始置",
+        "唐": "从六品",
+        "宋": "正七品",
+        "明": "从五品"
+      }
+    },
+    "左右宗正": {
+      "modern": "宗族副族长",
+      "desc": "宗人府佐贰官",
+      "evolution": {
+        "明": "正一品"
+      }
+    },
+    "六科": {
+      "modern": "纪检监察",
+      "desc": "掌侍从规谏、稽察六部",
+      "evolution": {
+        "明": "始置"
+      }
+    },
+    "左右给事中": {
+      "modern": "副纪检监察组长",
+      "desc": "六科副长官",
+      "evolution": {
+        "明": "从七品"
+      }
+    },
+    "钦天监": {
+      "modern": "天文气象局",
+      "desc": "掌天文历法",
+      "evolution": {
+        "元": "始置",
+        "明": "正五品"
+      }
+    },
+    "监正": {
+      "modern": "天文局长",
+      "desc": "钦天监长官",
+      "evolution": {
+        "明": "正五品"
+      }
+    },
+    "太医院": {
+      "modern": "中央保健局",
+      "desc": "掌宫廷医疗",
+      "evolution": {
+        "明": "正五品"
+      }
+    },
+    "院使": {
+      "modern": "中央保健局长",
+      "desc": "太医院长官",
+      "evolution": {
+        "明": "正五品"
+      }
+    },
+    "锦衣卫": {
+      "modern": "特勤机构",
+      "desc": "掌侍卫仪仗缉捕刑狱",
+      "evolution": {
+        "明": "洪武十五年设"
+      }
+    },
+    "指挥使": {
+      "modern": "特勤局长",
+      "desc": "锦衣卫长官",
+      "evolution": {
+        "明": "正三品"
+      }
+    },
+    "按察使司": {
+      "modern": "省司法纪检",
+      "desc": "提刑按察使司掌一省司法",
+      "evolution": {
+        "明": "省级司法机构"
+      }
+    },
+    "副使": {
+      "modern": "副职",
+      "desc": "各机构佐贰官",
+      "evolution": {
+        "明": "正四品以下"
+      }
+    },
+    "佥事": {
+      "modern": "属官",
+      "desc": "按察使司属官",
+      "evolution": {
+        "明": "正五品"
+      }
+    }
+  },
+  "dynastyHistory": [
+    {
+      "era": "洪武（1368—1398）—— 开国建制",
+      "period": "废中书省、罢丞相，六部直接对皇帝负责",
+      "desc": "朱元璋称帝后，沿袭元制设中书省，左丞相胡惟庸专权。洪武十三年（1380）以谋反罪诛胡惟庸，<strong>罢中书省、废丞相</strong>，六部升格直接对皇帝负责。设<strong>都察院</strong>（改御史台）、<strong>通政司</strong>。地方设<strong>三司</strong>（布政使司、按察使司、都指挥使司）分权。洪武十五年设<strong>锦衣卫</strong>，掌侍卫缉捕刑狱。",
+      "change": "废丞相 + 三司分治 + 锦衣卫建立"
+    },
+    {
+      "era": "建文（1399—1402）",
+      "period": "削藩与改制",
+      "desc": "建文帝即位后推行削藩政策，同时试图恢复部分文官权力，减轻刑罚。但靖难之役失败，在位仅四年，改制未成。",
+      "change": "削藩引发靖难之役"
+    },
+    {
+      "era": "永乐（1403—1424）—— 内阁诞生",
+      "period": "内阁制度正式形成",
+      "desc": "朱棣即位后，选翰林院官员入值文渊阁，参预机务，<strong>内阁</strong>制度由此诞生。永乐十九年（1421）迁都北京，设<strong>南京留都</strong>，保留一套并行官制体系。设<strong>东厂</strong>（1420），锦衣卫与东厂合称厂卫。",
+      "change": "内阁创立 + 迁都北京 + 东厂设立"
+    },
+    {
+      "era": "洪熙·宣德（1425—1435）",
+      "period": "内阁权力上升，票拟制度形成",
+      "desc": "仁宣时期，内阁权力进一步上升，<strong>票拟</strong>制度逐渐形成——内阁对章奏提出处理意见，由皇帝批红。三杨（杨士奇、杨荣、杨溥）以内阁大学士身份辅政，内阁从顾问机构向决策核心演变。",
+      "change": "票拟制度 + 三杨辅政"
+    },
+    {
+      "era": "正统—成化（1436—1487）",
+      "period": "宦官专权开始",
+      "desc": "英宗年幼即位，司礼监太监王振专权，开明代宦官干政之端。正统十四年（1449）土木堡之变，随后的景泰、天顺、成化年间，宦官权力持续膨胀。成化十三年（1477）设<strong>西厂</strong>。",
+      "change": "宦官专权 + 西厂设立"
+    },
+    {
+      "era": "弘治（1488—1505）",
+      "period": "「弘治中兴」下的清平时期",
+      "desc": "孝宗在位期间勤政纳谏，内阁大学士刘健、谢迁、李东阳等得君行道，宦官势力受到抑制。是明朝少有的君臣相得时期，但官制未有重大改革。",
+      "change": "短暂的文官黄金期"
+    },
+    {
+      "era": "正德—嘉靖（1506—1566）",
+      "period": "大礼议与内阁首辅制",
+      "desc": "武宗荒嬉，宦官刘瑾专权（正德年间设<strong>内行厂</strong>）。嘉靖初年「<strong>大礼议</strong>」事件后，张璁以议礼得宠入阁，内阁首辅成为实际上的文官领袖。严嵩专权二十年（1542—1562），内阁首辅权力达到顶峰。",
+      "change": "大礼议 + 首辅制度成熟"
+    },
+    {
+      "era": "隆庆·万历前期（1567—1582）",
+      "period": "张居正改革",
+      "desc": "隆庆开关（1567，解除海禁）。万历初年张居正任首辅（1572—1582），推行<strong>一条鞭法</strong>财政改革，整饬吏治（考成法），强化内阁权力。张居正死后被清算，改革成果部分废止。",
+      "change": "张居正改革 + 一条鞭法 + 考成法"
+    },
+    {
+      "era": "万历中后期（1583—1620）",
+      "period": "国本之争与官制瘫痪",
+      "desc": "万历中后期皇帝长期不上朝，中央官制运行陷入半瘫痪状态——六部堂官大量空缺，都察院无人掌印，给事中、御史缺员严重。内阁与皇帝通过隔空票拟批红维持最低限度运转。",
+      "change": "官制半瘫痪 + 空缺严重"
+    },
+    {
+      "era": "泰昌·天启（1620—1627）",
+      "period": "阉党专政",
+      "desc": "光宗在位仅一月。熹宗即位后太监魏忠贤专权，<strong>阉党</strong>控制内阁、六部、厂卫，东林党人遭受残酷打击。魏忠贤被称为「九千九百岁」，各地建生祠，明代宦官专权达到顶点。",
+      "change": "魏忠贤阉党专政"
+    },
+    {
+      "era": "崇祯（1628—1644）—— 覆亡",
+      "period": "频繁换相，无力回天",
+      "desc": "崇祯帝勤政但多疑，十七年间换了五十个内阁大学士（首辅19人），诛杀督师袁崇焕，冤杀名将。内忧李自成起义、外患后金（清）入侵，官制体系随明朝灭亡而崩解。1644年李自成破北京，明亡。",
+      "change": "频繁换相 + 内忧外患 + 明朝覆灭"
+    }
+  ]
+}

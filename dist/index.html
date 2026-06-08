@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>中国古代官职架构可视化</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    :root { --red: #8B0000; --gold: #B8860B; --gold-light: #DAA520; --cream: #FFF8DC; --parchment: #F5F0E1; --dark: #3C2415; --wood: #5C3A21; --border: #C4A97D; }
+    body { font-family: "Noto Serif SC", "Source Han Serif SC", "SimSun", "STSong", serif; color: var(--dark); background: var(--cream); }
+    .hero { background: linear-gradient(135deg, var(--red), #B22222, var(--red)); color: var(--gold-light); text-align: center; padding: 3rem 2rem 2rem; border-bottom: 4px solid var(--gold); }
+    .hero h1 { font-size: 3.5rem; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); letter-spacing: 0.3em; }
+    .hero p { font-size: 1.2rem; color: #FFE4B5; margin-top: 0.5rem; }
+    .search-box { max-width: 520px; margin: 1.5rem auto 0; position: relative; }
+    .search-box input { width: 100%; padding: 12px 18px; font-size: 1rem; font-family: inherit; border: 2px solid var(--gold); border-radius: 8px; background: rgba(255,255,255,0.92); color: var(--dark); outline: none; transition: all 0.3s; }
+    .search-box input:focus { border-color: var(--red); box-shadow: 0 0 0 3px rgba(139,0,0,0.12); }
+    .search-box input::placeholder { color: #aaa; }
+    .search-results { display: none; position: absolute; top: 100%; left: 0; right: 0; background: #FFFDF5; border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; max-height: 380px; overflow-y: auto; z-index: 1000; box-shadow: 0 6px 20px rgba(0,0,0,0.12); }
+    .search-results.show { display: block; }
+    .search-item { display: flex; align-items: center; padding: 10px 14px; cursor: pointer; border-bottom: 1px solid rgba(196,169,125,0.3); text-decoration: none; color: var(--dark); transition: background 0.15s; }
+    .search-item:last-child { border-bottom: none; }
+    .search-item:hover { background: rgba(139,0,0,0.06); }
+    .search-item .si-name { font-weight: 700; color: var(--red); min-width: 80px; flex-shrink: 0; }
+    .search-item .si-dynasty { font-size: 0.8rem; color: var(--gold); margin: 0 10px; flex-shrink: 0; }
+    .search-item .si-modern { font-size: 0.82rem; color: var(--wood); opacity: 0.7; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .search-item .si-link { margin-left: auto; font-size: 0.75rem; color: var(--gold); flex-shrink: 0; }
+    .search-empty { text-align: center; padding: 2rem; color: #999; font-size: 0.9rem; }
+    .clear-search { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; color: #aaa; font-size: 1.2rem; cursor: pointer; padding: 4px 8px; display: none; }
+    .clear-search:hover { color: var(--red); }
+    .dynasty-card { background: linear-gradient(135deg, #FFFDF5, var(--cream)); border: 2px solid var(--border); border-radius: 12px; padding: 2rem 1.5rem; text-align: center; transition: all 0.3s; height: 100%; cursor: pointer; }
+    .dynasty-card:hover { transform: translateY(-6px); border-color: var(--gold); box-shadow: 0 8px 24px rgba(139,0,0,0.15); }
+    .dynasty-card .card-icon { width: 60px; height: 60px; line-height: 60px; background: var(--red); color: var(--gold-light); font-size: 1.8rem; font-weight: 700; border-radius: 50%; margin: 0 auto 1rem; }
+    .dynasty-card h3 { color: var(--red); font-size: 1.5rem; font-weight: 700; }
+    .dynasty-card .period { color: var(--gold); font-size: 0.9rem; margin-bottom: 0.5rem; }
+    .dynasty-card .summary { color: var(--wood); font-size: 0.85rem; margin-bottom: 0.5rem; opacity: 0.8; }
+    .dynasty-card .feature { display: inline-block; background: rgba(139,0,0,0.1); color: var(--red); padding: 2px 10px; border-radius: 10px; font-size: 0.8rem; }
+    .section-title { color: var(--red); text-align: center; padding: 2rem 0 1rem; font-weight: 700; }
+    @media (max-width: 768px) { .hero h1 { font-size: 2rem; } .hero { padding: 2rem 1rem; } }
+  </style>
+</head>
+<body>
+  <div class="hero">
+    <h1>中 国 古 代 官 职 架 构</h1>
+    <p>历朝官制 · 品级俸禄 · 组织架构</p>
+    <div class="search-box">
+      <input type="text" id="searchInput" placeholder="🔍 搜索官职名称，如 尚书、丞相、节度使…" autocomplete="off">
+      <button class="clear-search" id="clearSearch">✕</button>
+      <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+  <div class="container py-4">
+    <h2 class="section-title">— 选择朝代 —</h2>
+    <div class="row g-4 justify-content-center">
+          <a href="周/index.html" class="col-lg-3 col-md-4 col-sm-6 mb-4 text-decoration-none">
+            <div class="dynasty-card">
+              <div class="card-icon">周</div>
+              <h3>周朝</h3>
+              <div class="period">前1046—前256</div>
+              <div class="summary">周朝是中国古代官制的奠基时期，确立了以宗法制和分封制为基础的官僚体系。中央实行三公三孤六官制，天子以下设太师、太傅、太保三公，六官（天官冢宰、地官司徒、春官宗伯、夏官司马、秋官司寇、冬官司空）分理国务。地方实行分封制，以公侯伯子男五等爵定尊卑。世卿世禄制下官职世袭，无后世之九品品级制度。</div>
+              <div class="feature">三公六官制、分封制、世卿世禄、宗法制、五等爵、礼乐制度</div>
+            </div>
+          </a>
+          <a href="秦/index.html" class="col-lg-3 col-md-4 col-sm-6 mb-4 text-decoration-none">
+            <div class="dynasty-card">
+              <div class="card-icon">秦</div>
+              <h3>秦朝</h3>
+              <div class="period">前221–前206</div>
+              <div class="summary">前221–前206 定都咸阳 · </div>
+              <div class="feature"></div>
+            </div>
+          </a>
+          <a href="汉/index.html" class="col-lg-3 col-md-4 col-sm-6 mb-4 text-decoration-none">
+            <div class="dynasty-card">
+              <div class="card-icon">汉</div>
+              <h3>汉朝</h3>
+              <div class="period">前206–220</div>
+              <div class="summary">前206–220 定都长安→洛阳 · </div>
+              <div class="feature"></div>
+            </div>
+          </a>
+          <a href="隋/index.html" class="col-lg-3 col-md-4 col-sm-6 mb-4 text-decoration-none">
+            <div class="dynasty-card">
+              <div class="card-icon">隋</div>
+              <h3>隋朝</h3>
+              <div class="period">581–618</div>
+              <div class="summary">隋朝上承魏晋南北朝，下启唐宋，创立三省六部制为核心的中枢架构。文帝废北周六官，依汉魏之旧重建官僚体系，确立九品十八级品级制度。炀帝大业年间全面改制，增置三台、五省、五监，设进士科创立科举制度，影响中国官制一千三百年。</div>
+              <div class="feature">三省六部制、科举制创立、九品十八级、州县二级制、府兵制</div>
+            </div>
+          </a>
+          <a href="唐/index.html" class="col-lg-3 col-md-4 col-sm-6 mb-4 text-decoration-none">
+            <div class="dynasty-card">
+              <div class="card-icon">唐</div>
+              <h3>唐朝</h3>
+              <div class="period">618–907</div>
+              <div class="summary">中国历史上最强盛的王朝之一。三省六部制成熟定型，三省（中书省、门下省、尚书省）分掌决策、审核、执行；御史台掌监察；地方实行州县二级制。</div>
+              <div class="feature">三省六部制、御史台制、州县制、府兵制、科举制</div>
+            </div>
+          </a>
+          <a href="宋/index.html" class="col-lg-3 col-md-4 col-sm-6 mb-4 text-decoration-none">
+            <div class="dynasty-card">
+              <div class="card-icon">宋</div>
+              <h3>宋朝</h3>
+              <div class="period">960–1279</div>
+              <div class="summary">宋朝是文官政治的巅峰时期。二府三司制取代三省六部制：中书门下掌行政、枢密院掌军令、三司掌财政；台谏合一强化监察；地方实行路州县三级制。元丰改制（1080）后部分恢复唐制。</div>
+              <div class="feature">二府三司制、台谏制、路州县制、募兵制、官职差遣分离</div>
+            </div>
+          </a>
+          <a href="元/index.html" class="col-lg-3 col-md-4 col-sm-6 mb-4 text-decoration-none">
+            <div class="dynasty-card">
+              <div class="card-icon">元</div>
+              <h3>元朝</h3>
+              <div class="period">1271–1368</div>
+              <div class="summary">元朝是中国首个由蒙古族建立的大一统王朝，官制实行蒙汉二元体制。中央以中书省总政务、枢密院秉兵柄、御史台司监察，废门下省，尚书省屡设屡废。地方创立行省制度，设十一行中书省，开创省级行政区划先河。品级沿用九品十八级，实行民族等级制——达鲁花赤由蒙古人担任，汉人、南人受明显歧视。</div>
+              <div class="feature">行省制、达鲁花赤制、蒙汉二元、枢密院掌兵、宣政院管吐蕃、民族等级</div>
+            </div>
+          </a>
+          <a href="明/index.html" class="col-lg-3 col-md-4 col-sm-6 mb-4 text-decoration-none">
+            <div class="dynasty-card">
+              <div class="card-icon">明</div>
+              <h3>明朝</h3>
+              <div class="period">1368–1644</div>
+              <div class="summary">中国历史上由汉族建立的最后一个统一王朝。洪武十三年废中书省、罢丞相，六部直接对皇帝负责；永乐间设内阁，后演变为实际中枢；地方实行三司（布政使司、按察使司、都指挥使司）分权制。</div>
+              <div class="feature">内阁制、六部直奏制、都察院制、三司制、卫所制</div>
+            </div>
+          </a>
+          <a href="清/index.html" class="col-lg-3 col-md-4 col-sm-6 mb-4 text-decoration-none">
+            <div class="dynasty-card">
+              <div class="card-icon">清</div>
+              <h3>清朝</h3>
+              <div class="period">1644–1912</div>
+              <div class="summary">中国最后一个封建王朝，集历代官制之大成。雍正设军机处后，军机处取代内阁成为实际中枢；六部执行政务；地方实行督抚制。</div>
+              <div class="feature">军机处制、督抚制、六部制</div>
+            </div>
+          </a>
+
+    </div>
+  </div>
+  <footer style="background:var(--wood);color:var(--cream);text-align:center;padding:2rem 0;margin-top:3rem;">
+    <div class="container">
+      <p class="mb-1">数据来源：各正史《职官志》· 百度百科 · 维基百科</p>
+      <p class="mb-0" style="opacity:0.7;font-size:0.85rem;">中国古代官职架构可视化项目</p>
+    </div>
+  </footer>
+  <script>
+  var SEARCH_INDEX = [{"n": "太师", "d": "元", "m": "荣誉头衔", "h": true}, {"n": "太傅", "d": "元", "m": "荣誉头衔", "h": false}, {"n": "太保", "d": "元", "m": "荣誉头衔", "h": false}, {"n": "中书令", "d": "元", "m": "首相", "h": true}, {"n": "左右丞相", "d": "元", "m": "宰相", "h": true}, {"n": "平章政事", "d": "元", "m": "副相", "h": true}, {"n": "尚书", "d": "元", "m": "部长", "h": false}, {"n": "侍郎", "d": "元", "m": "副部长", "h": false}, {"n": "御史大夫", "d": "元", "m": "首席检察官", "h": false}, {"n": "知枢密院事", "d": "元", "m": "国防部长", "h": true}, {"n": "宣政院使", "d": "元", "m": "宗教事务局长", "h": false}, {"n": "达鲁花赤", "d": "元", "m": "监临官", "h": false}, {"n": "行省平章", "d": "元", "m": "省长", "h": false}, {"n": "路总管", "d": "元", "m": "地级市长", "h": false}, {"n": "万户", "d": "元", "m": "师级军官", "h": true}, {"n": "千户", "d": "元", "m": "团级军官", "h": false}, {"n": "百户", "d": "元", "m": "连级军官", "h": false}, {"n": "知州", "d": "元", "m": "县级市长", "h": false}, {"n": "县尹", "d": "元", "m": "县长", "h": false}, {"n": "大都留守", "d": "元", "m": "首都市长", "h": false}, {"n": "通政院使", "d": "元", "m": "交通部长", "h": false}, {"n": "集贤院使", "d": "元", "m": "科学院院长", "h": false}, {"n": "翰林学士承旨", "d": "元", "m": "秘书长", "h": false}, {"n": "国子监祭酒", "d": "元", "m": "大学校长", "h": false}, {"n": "肃政廉访使", "d": "元", "m": "巡视组长", "h": false}, {"n": "都水监", "d": "元", "m": "水利局长", "h": false}, {"n": "詹事", "d": "元", "m": "太子管家", "h": false}, {"n": "同知", "d": "元", "m": "副职通称", "h": false}, {"n": "经历", "d": "元", "m": "办公厅主任", "h": false}, {"n": "都事", "d": "元", "m": "处级秘书", "h": false}, {"n": "札鲁忽赤", "d": "元", "m": "大法官", "h": false}, {"n": "典史", "d": "元", "m": "县秘书", "h": false}, {"n": "巡检", "d": "元", "m": "派出所长", "h": false}, {"n": "蒙古字学教授", "d": "元", "m": "语言学校校长", "h": false}, {"n": "太师", "d": "周", "m": "荣誉头衔", "h": true}, {"n": "太傅", "d": "周", "m": "荣誉头衔", "h": true}, {"n": "太保", "d": "周", "m": "荣誉头衔", "h": true}, {"n": "太宰（冢宰）", "d": "周", "m": "首相", "h": false}, {"n": "司徒", "d": "周", "m": "民政部长", "h": true}, {"n": "宗伯", "d": "周", "m": "礼部长", "h": false}, {"n": "司马", "d": "周", "m": "国防部长", "h": true}, {"n": "司寇", "d": "周", "m": "司法部长", "h": true}, {"n": "司空", "d": "周", "m": "工程部长", "h": false}, {"n": "太史", "d": "周", "m": "史官长", "h": false}, {"n": "内史", "d": "周", "m": "机要秘书", "h": false}, {"n": "太卜", "d": "周", "m": "占卜官", "h": false}, {"n": "太祝", "d": "周", "m": "祭祀官", "h": false}, {"n": "虎贲", "d": "周", "m": "禁卫军司令", "h": false}, {"n": "诸侯", "d": "周", "m": "封国君主", "h": true}, {"n": "卿", "d": "周", "m": "执政官", "h": false}, {"n": "大夫", "d": "周", "m": "采邑主", "h": true}, {"n": "士", "d": "周", "m": "贵族最低级", "h": false}, {"n": "太师", "d": "唐", "m": "荣誉头衔", "h": false}, {"n": "太傅", "d": "唐", "m": "荣誉头衔", "h": false}, {"n": "太保", "d": "唐", "m": "荣誉头衔", "h": false}, {"n": "太尉", "d": "唐", "m": "荣誉头衔", "h": false}, {"n": "司徒", "d": "唐", "m": "荣誉头衔", "h": false}, {"n": "司空", "d": "唐", "m": "荣誉头衔", "h": false}, {"n": "太子太师", "d": "唐", "m": "太子导师", "h": false}, {"n": "太子太傅", "d": "唐", "m": "太子导师", "h": false}, {"n": "太子太保", "d": "唐", "m": "太子导师", "h": false}, {"n": "太子少师", "d": "唐", "m": "太子副导师", "h": false}, {"n": "太子少傅", "d": "唐", "m": "太子副导师", "h": false}, {"n": "太子少保", "d": "唐", "m": "太子副导师", "h": false}, {"n": "中书令", "d": "唐", "m": "总统秘书长", "h": true}, {"n": "侍中", "d": "唐", "m": "副相", "h": true}, {"n": "尚书令", "d": "唐", "m": "宰相", "h": true}, {"n": "左右仆射", "d": "唐", "m": "副宰相", "h": true}, {"n": "尚书", "d": "唐", "m": "部长", "h": false}, {"n": "侍郎", "d": "唐", "m": "副部长", "h": false}, {"n": "郎中", "d": "唐", "m": "司长", "h": false}, {"n": "员外郎", "d": "唐", "m": "副司长", "h": false}, {"n": "主事", "d": "唐", "m": "处长", "h": false}, {"n": "中书侍郎", "d": "唐", "m": "副秘书长", "h": false}, {"n": "门下侍郎", "d": "唐", "m": "副秘书长", "h": false}, {"n": "中书舍人", "d": "唐", "m": "机要秘书", "h": false}, {"n": "给事中", "d": "唐", "m": "审核官", "h": false}, {"n": "御史大夫", "d": "唐", "m": "首席检察官", "h": true}, {"n": "御史中丞", "d": "唐", "m": "副首席检察官", "h": false}, {"n": "侍御史", "d": "唐", "m": "检察官", "h": false}, {"n": "监察御史", "d": "唐", "m": "监察专员", "h": false}, {"n": "大理寺卿", "d": "唐", "m": "最高法院院长", "h": false}, {"n": "太常寺卿", "d": "唐", "m": "礼乐局长", "h": false}, {"n": "光禄寺卿", "d": "唐", "m": "后勤局长", "h": false}, {"n": "鸿胪寺卿", "d": "唐", "m": "礼宾司长", "h": false}, {"n": "太仆寺卿", "d": "唐", "m": "畜牧局长", "h": false}, {"n": "司农寺卿", "d": "唐", "m": "农业部长", "h": false}, {"n": "太府寺卿", "d": "唐", "m": "国库部长", "h": false}, {"n": "卫尉寺卿", "d": "唐", "m": "警备局长", "h": false}, {"n": "宗正卿", "d": "唐", "m": "宗族族长", "h": false}, {"n": "祭酒", "d": "唐", "m": "大学校长", "h": false}, {"n": "国子监司业", "d": "唐", "m": "副校长", "h": false}, {"n": "秘书监", "d": "唐", "m": "图书馆长", "h": false}, {"n": "大将军", "d": "唐", "m": "大军区司令", "h": true}, {"n": "将军", "d": "唐", "m": "军区司令", "h": false}, {"n": "府尹", "d": "唐", "m": "直辖市长", "h": false}, {"n": "县令", "d": "唐", "m": "县长", "h": false}, {"n": "刺史", "d": "唐", "m": "地级市长", "h": false}, {"n": "别驾", "d": "唐", "m": "副市长", "h": false}, {"n": "长史", "d": "唐", "m": "副市长", "h": false}, {"n": "县丞", "d": "唐", "m": "副县长", "h": false}, {"n": "主簿", "d": "唐", "m": "办公室主任", "h": false}, {"n": "太史令", "d": "唐", "m": "史官长", "h": false}, {"n": "大夫", "d": "唐", "m": "顾问", "h": false}, {"n": "郎", "d": "唐", "m": "侍卫", "h": false}, {"n": "中郎将", "d": "唐", "m": "侍卫队长", "h": false}, {"n": "果毅都尉", "d": "唐", "m": "副都统", "h": false}, {"n": "折冲都尉", "d": "唐", "m": "都统", "h": false}, {"n": "少卿", "d": "唐", "m": "副长官", "h": false}, {"n": "少监", "d": "唐", "m": "副馆长", "h": false}, {"n": "都护", "d": "唐", "m": "都护府长官", "h": false}, {"n": "都护府", "d": "唐", "m": "边疆总督区", "h": false}, {"n": "大都护", "d": "唐", "m": "大都护府长官", "h": false}, {"n": "卫尉寺", "d": "唐", "m": "警备局", "h": false}, {"n": "左右丞", "d": "唐", "m": "副秘书长", "h": false}, {"n": "司马", "d": "唐", "m": "军务佐官", "h": false}, {"n": "太师", "d": "宋", "m": "荣誉头衔", "h": true}, {"n": "太傅", "d": "宋", "m": "荣誉头衔", "h": false}, {"n": "太保", "d": "宋", "m": "荣誉头衔", "h": false}, {"n": "太尉", "d": "宋", "m": "武官荣誉", "h": false}, {"n": "司徒", "d": "宋", "m": "荣誉头衔", "h": false}, {"n": "司空", "d": "宋", "m": "荣誉头衔", "h": false}, {"n": "同中书门下平章事", "d": "宋", "m": "宰相", "h": true}, {"n": "参知政事", "d": "宋", "m": "副宰相", "h": true}, {"n": "枢密使", "d": "宋", "m": "国防部长", "h": true}, {"n": "枢密副使", "d": "宋", "m": "国防副部长", "h": true}, {"n": "三司使", "d": "宋", "m": "财政部长", "h": true}, {"n": "尚书", "d": "宋", "m": "部长", "h": false}, {"n": "侍郎", "d": "宋", "m": "副部长", "h": false}, {"n": "郎中", "d": "宋", "m": "司长", "h": false}, {"n": "员外郎", "d": "宋", "m": "副司长", "h": false}, {"n": "御史中丞", "d": "宋", "m": "首席检察官", "h": false}, {"n": "侍御史", "d": "宋", "m": "检察官", "h": false}, {"n": "监察御史", "d": "宋", "m": "监察专员", "h": false}, {"n": "知谏院", "d": "宋", "m": "谏官长", "h": false}, {"n": "翰林学士承旨", "d": "宋", "m": "内相", "h": false}, {"n": "翰林学士", "d": "宋", "m": "内相", "h": true}, {"n": "开封府尹", "d": "宋", "m": "开封市长", "h": true}, {"n": "祭酒", "d": "宋", "m": "大学校长", "h": false}, {"n": "国子监司业", "d": "宋", "m": "副校长", "h": false}, {"n": "大理寺卿", "d": "宋", "m": "最高法院院长", "h": false}, {"n": "太常寺卿", "d": "宋", "m": "礼乐局长", "h": false}, {"n": "光禄寺卿", "d": "宋", "m": "后勤局长", "h": false}, {"n": "鸿胪寺卿", "d": "宋", "m": "礼宾司长", "h": false}, {"n": "太仆寺卿", "d": "宋", "m": "畜牧局长", "h": false}, {"n": "司农寺卿", "d": "宋", "m": "农业部长", "h": false}, {"n": "太府寺卿", "d": "宋", "m": "国库部长", "h": false}, {"n": "宗正卿", "d": "宋", "m": "宗族族长", "h": false}, {"n": "通判", "d": "宋", "m": "副市长（监察）", "h": false}, {"n": "知州", "d": "宋", "m": "地级市长", "h": false}, {"n": "知县", "d": "宋", "m": "县长", "h": false}, {"n": "县令", "d": "宋", "m": "县长", "h": false}, {"n": "县丞", "d": "宋", "m": "副县长", "h": false}, {"n": "主簿", "d": "宋", "m": "办公室主任", "h": false}, {"n": "转运使", "d": "宋", "m": "省级财政长官", "h": false}, {"n": "提点刑狱", "d": "宋", "m": "省级司法长官", "h": false}, {"n": "殿前都指挥使", "d": "宋", "m": "禁军总司令", "h": false}, {"n": "侍卫马军都指挥使", "d": "宋", "m": "骑兵司令", "h": false}, {"n": "侍卫步军都指挥使", "d": "宋", "m": "步兵司令", "h": false}, {"n": "都指挥使", "d": "宋", "m": "军区司令", "h": false}, {"n": "知府", "d": "宋", "m": "地级市长", "h": false}, {"n": "中书门下", "d": "宋", "m": "宰相办公厅", "h": false}, {"n": "谏院", "d": "宋", "m": "谏诤机构", "h": false}, {"n": "太师", "d": "明", "m": "荣誉头衔", "h": false}, {"n": "太傅", "d": "明", "m": "荣誉头衔", "h": false}, {"n": "太保", "d": "明", "m": "荣誉头衔", "h": false}, {"n": "少师", "d": "明", "m": "荣誉头衔", "h": false}, {"n": "少傅", "d": "明", "m": "荣誉头衔", "h": false}, {"n": "少保", "d": "明", "m": "荣誉头衔", "h": false}, {"n": "太子太师", "d": "明", "m": "太子导师", "h": false}, {"n": "尚书", "d": "明", "m": "部长", "h": false}, {"n": "侍郎", "d": "明", "m": "副部长", "h": false}, {"n": "郎中", "d": "明", "m": "司长", "h": false}, {"n": "内阁大学士", "d": "明", "m": "总理级顾问", "h": true}, {"n": "学士", "d": "明", "m": "秘书", "h": false}, {"n": "侍读学士", "d": "明", "m": "皇帝侍读", "h": false}, {"n": "中书", "d": "明", "m": "秘书", "h": false}, {"n": "左右都御史", "d": "明", "m": "最高检察长", "h": true}, {"n": "左右副都御史", "d": "明", "m": "副检察长", "h": false}, {"n": "佥都御史", "d": "明", "m": "检察委员", "h": false}, {"n": "十三道监察御史", "d": "明", "m": "监察官", "h": false}, {"n": "通政使", "d": "明", "m": "信访局长", "h": false}, {"n": "大理寺卿", "d": "明", "m": "最高法院院长", "h": false}, {"n": "大理寺少卿", "d": "明", "m": "副院长", "h": false}, {"n": "大理寺丞", "d": "明", "m": "审判官", "h": false}, {"n": "掌院学士", "d": "明", "m": "翰林院长", "h": false}, {"n": "祭酒", "d": "明", "m": "大学校长", "h": false}, {"n": "司业", "d": "明", "m": "副校长", "h": false}, {"n": "博士", "d": "明", "m": "教授", "h": false}, {"n": "助教", "d": "明", "m": "讲师", "h": false}, {"n": "修撰", "d": "明", "m": "编修", "h": false}, {"n": "编修", "d": "明", "m": "编辑", "h": false}, {"n": "检讨", "d": "明", "m": "编辑", "h": false}, {"n": "太常寺卿", "d": "明", "m": "礼乐局长", "h": false}, {"n": "光禄寺卿", "d": "明", "m": "后勤局长", "h": false}, {"n": "鸿胪寺卿", "d": "明", "m": "礼宾司长", "h": false}, {"n": "太仆寺卿", "d": "明", "m": "畜牧局长", "h": false}, {"n": "都给事中", "d": "明", "m": "纪检监察组长", "h": false}, {"n": "给事中", "d": "明", "m": "纪检监察员", "h": false}, {"n": "詹事", "d": "明", "m": "太子府长", "h": false}, {"n": "宗令", "d": "明", "m": "宗族族长", "h": false}, {"n": "兵部尚书", "d": "明", "m": "国防部长", "h": true}, {"n": "布政使", "d": "明", "m": "省长", "h": false}, {"n": "参政", "d": "明", "m": "副省长", "h": false}, {"n": "参议", "d": "明", "m": "厅长", "h": false}, {"n": "知府", "d": "明", "m": "地级市长", "h": false}, {"n": "同知", "d": "明", "m": "副市长", "h": false}, {"n": "通判", "d": "明", "m": "副市长（监察）", "h": false}, {"n": "知州", "d": "明", "m": "县级市长", "h": false}, {"n": "知县", "d": "明", "m": "县长", "h": false}, {"n": "县丞", "d": "明", "m": "副县长", "h": false}, {"n": "主簿", "d": "明", "m": "办公室主任", "h": false}, {"n": "典史", "d": "明", "m": "公安局长", "h": false}, {"n": "按察使", "d": "明", "m": "省高院院长", "h": false}, {"n": "都指挥使", "d": "明", "m": "省军区司令", "h": false}, {"n": "锦衣卫指挥使", "d": "明", "m": "特勤局长", "h": true}, {"n": "左右都督", "d": "明", "m": "元帅", "h": false}, {"n": "都指挥同知", "d": "明", "m": "副司令", "h": false}, {"n": "都指挥佥事", "d": "明", "m": "参谋长", "h": false}, {"n": "千户", "d": "明", "m": "团长", "h": false}, {"n": "百户", "d": "明", "m": "连长", "h": false}, {"n": "府尹", "d": "明", "m": "直辖市长", "h": false}, {"n": "顺天府尹", "d": "明", "m": "北京市长", "h": false}, {"n": "应天府尹", "d": "明", "m": "南京市长", "h": false}, {"n": "府丞", "d": "明", "m": "副市长", "h": false}, {"n": "治中", "d": "明", "m": "事务官", "h": false}, {"n": "宗人府", "d": "明", "m": "宗族事务部", "h": false}, {"n": "詹事府", "d": "明", "m": "太子办公厅", "h": false}, {"n": "少詹事", "d": "明", "m": "太子府副长", "h": false}, {"n": "侍讲学士", "d": "明", "m": "皇帝侍讲", "h": false}, {"n": "主事", "d": "明", "m": "处长", "h": false}, {"n": "左右侍郎", "d": "明", "m": "副部长", "h": false}, {"n": "员外郎", "d": "明", "m": "副司长", "h": false}, {"n": "左右宗正", "d": "明", "m": "宗族副族长", "h": false}, {"n": "六科", "d": "明", "m": "纪检监察", "h": false}, {"n": "左右给事中", "d": "明", "m": "副纪检监察组长", "h": false}, {"n": "钦天监", "d": "明", "m": "天文气象局", "h": false}, {"n": "监正", "d": "明", "m": "天文局长", "h": false}, {"n": "太医院", "d": "明", "m": "中央保健局", "h": false}, {"n": "院使", "d": "明", "m": "中央保健局长", "h": false}, {"n": "锦衣卫", "d": "明", "m": "特勤机构", "h": false}, {"n": "指挥使", "d": "明", "m": "特勤局长", "h": false}, {"n": "按察使司", "d": "明", "m": "省司法纪检", "h": false}, {"n": "副使", "d": "明", "m": "副职", "h": false}, {"n": "佥事", "d": "明", "m": "属官", "h": false}, {"n": "丞相", "d": "汉", "m": "总理", "h": true}, {"n": "太尉", "d": "汉", "m": "国防部长", "h": true}, {"n": "御史大夫", "d": "汉", "m": "监察长", "h": true}, {"n": "太常", "d": "汉", "m": "礼乐局长", "h": true}, {"n": "光禄勋", "d": "汉", "m": "侍卫局长", "h": true}, {"n": "卫尉", "d": "汉", "m": "宫门警卫长", "h": false}, {"n": "太仆", "d": "汉", "m": "交通部长", "h": false}, {"n": "廷尉", "d": "汉", "m": "最高法院院长", "h": false}, {"n": "大鸿胪", "d": "汉", "m": "外交礼宾司长", "h": false}, {"n": "宗正", "d": "汉", "m": "宗族族长", "h": false}, {"n": "大司农", "d": "汉", "m": "财政部长", "h": true}, {"n": "少府", "d": "汉", "m": "宫廷财务长", "h": false}, {"n": "尚书令", "d": "汉", "m": "秘书长", "h": false}, {"n": "尚书仆射", "d": "汉", "m": "副秘书长", "h": false}, {"n": "尚书", "d": "汉", "m": "政务官", "h": false}, {"n": "侍中", "d": "汉", "m": "皇帝顾问", "h": false}, {"n": "散骑常侍", "d": "汉", "m": "皇帝顾问", "h": false}, {"n": "司隶校尉", "d": "汉", "m": "监察专员", "h": true}, {"n": "刺史", "d": "汉", "m": "省纪委书记", "h": false}, {"n": "太守", "d": "汉", "m": "省长", "h": false}, {"n": "郡丞", "d": "汉", "m": "副省长", "h": false}, {"n": "县令", "d": "汉", "m": "县长", "h": false}, {"n": "县长", "d": "汉", "m": "县长", "h": false}, {"n": "县丞", "d": "汉", "m": "副县长", "h": false}, {"n": "主簿", "d": "汉", "m": "办公室主任", "h": false}, {"n": "大将军", "d": "汉", "m": "三军总司令", "h": true}, {"n": "骠骑将军", "d": "汉", "m": "骑兵总司令", "h": false}, {"n": "车骑将军", "d": "汉", "m": "车兵总司令", "h": false}, {"n": "卫将军", "d": "汉", "m": "禁卫军司令", "h": false}, {"n": "博士", "d": "汉", "m": "教授", "h": false}, {"n": "州刺史", "d": "汉", "m": "省委书记", "h": false}, {"n": "詹事", "d": "汉", "m": "太子府长", "h": false}, {"n": "太子太傅", "d": "汉", "m": "太子导师", "h": false}, {"n": "太子少傅", "d": "汉", "m": "太子副导师", "h": false}, {"n": "大长秋", "d": "汉", "m": "后宫总管", "h": false}, {"n": "城门校尉", "d": "汉", "m": "城门司令", "h": false}, {"n": "京兆尹", "d": "汉", "m": "首都长安市长", "h": false}, {"n": "左冯翊", "d": "汉", "m": "左辅", "h": false}, {"n": "右扶风", "d": "汉", "m": "右辅", "h": false}, {"n": "太常丞", "d": "汉", "m": "礼乐局副局长", "h": false}, {"n": "博士祭酒", "d": "汉", "m": "首席教授", "h": false}, {"n": "太史令", "d": "汉", "m": "史官长", "h": false}, {"n": "光禄丞", "d": "汉", "m": "侍卫局副局长", "h": false}, {"n": "五官中郎将", "d": "汉", "m": "侍卫队长", "h": false}, {"n": "左右中郎将", "d": "汉", "m": "侍卫副队长", "h": false}, {"n": "卫尉丞", "d": "汉", "m": "宫门警卫副长", "h": false}, {"n": "太仆丞", "d": "汉", "m": "交通局副局长", "h": false}, {"n": "廷尉丞", "d": "汉", "m": "最高法院副院长", "h": false}, {"n": "廷尉正", "d": "汉", "m": "审判长", "h": false}, {"n": "大鸿胪丞", "d": "汉", "m": "外交礼宾司副长", "h": false}, {"n": "宗正丞", "d": "汉", "m": "宗族事务副长", "h": false}, {"n": "大司农丞", "d": "汉", "m": "财政部副部长", "h": false}, {"n": "少府丞", "d": "汉", "m": "宫廷财务副长", "h": false}, {"n": "六曹尚书", "d": "汉", "m": "政务部长", "h": false}, {"n": "执金吾", "d": "汉", "m": "京师警备司令", "h": false}, {"n": "北军七校尉", "d": "汉", "m": "禁卫军指挥官", "h": false}, {"n": "城门司马", "d": "汉", "m": "城门指挥官", "h": false}, {"n": "相", "d": "汉", "m": "王国/侯国首相", "h": false}, {"n": "中尉", "d": "汉", "m": "王国卫队长", "h": false}, {"n": "尚书", "d": "清", "m": "部长/大臣", "h": true}, {"n": "侍郎", "d": "清", "m": "副部长", "h": true}, {"n": "郎中", "d": "清", "m": "司局长", "h": true}, {"n": "大学士", "d": "清", "m": "总理/国务委员", "h": true}, {"n": "总督", "d": "清", "m": "大区书记/省长（兼军区）", "h": true}, {"n": "巡抚", "d": "清", "m": "省委书记/省长", "h": true}, {"n": "布政使", "d": "清", "m": "常务副省长（财政）", "h": true}, {"n": "按察使", "d": "清", "m": "省政法委书记/省高院院长", "h": true}, {"n": "知府", "d": "清", "m": "地级市市长", "h": true}, {"n": "知州", "d": "清", "m": "县级市市长", "h": false}, {"n": "知县", "d": "清", "m": "县长/县委书记", "h": true}, {"n": "御史", "d": "清", "m": "中纪委/监察委", "h": false}, {"n": "内阁", "d": "清", "m": "国务院办公厅", "h": false}, {"n": "军机处", "d": "清", "m": "中央军委/中央书记处", "h": false}, {"n": "六部", "d": "清", "m": "国务院各组成部门", "h": false}, {"n": "都察院", "d": "清", "m": "中央纪委/国家监察委", "h": false}, {"n": "大理寺", "d": "清", "m": "最高人民法院", "h": false}, {"n": "翰林院", "d": "清", "m": "中央研究院/社科院", "h": false}, {"n": "国子监", "d": "清", "m": "教育部/北京大学", "h": false}, {"n": "钦天监", "d": "清", "m": "国家天文台/国家航天局", "h": false}, {"n": "太医院", "d": "清", "m": "卫生部/中央保健委", "h": false}, {"n": "三公", "d": "清", "m": "国务院副总理（荣誉衔）", "h": false}, {"n": "宗人府", "d": "清", "m": "中央统战部/全国人大民族委", "h": false}, {"n": "通政使", "d": "清", "m": "国家信访局", "h": true}, {"n": "内务府", "d": "清", "m": "中央办公厅/中直管理局", "h": false}, {"n": "理藩院", "d": "清", "m": "国家民委/外交部", "h": false}, {"n": "太常寺", "d": "清", "m": "文化部/宗教局", "h": false}, {"n": "光禄寺", "d": "清", "m": "机关事务管理局/国宾馆", "h": false}, {"n": "鸿胪寺", "d": "清", "m": "外交部礼宾司", "h": false}, {"n": "太师", "d": "清", "m": "荣誉衔", "h": false}, {"n": "太傅", "d": "清", "m": "荣誉衔", "h": true}, {"n": "太保", "d": "清", "m": "荣誉衔", "h": true}, {"n": "少师", "d": "清", "m": "荣誉衔", "h": false}, {"n": "少傅", "d": "清", "m": "荣誉衔", "h": false}, {"n": "少保", "d": "清", "m": "荣誉衔", "h": false}, {"n": "詹事", "d": "清", "m": "中央办公厅主任", "h": false}, {"n": "侍讲学士", "d": "清", "m": "政府参事", "h": false}, {"n": "太仆寺卿", "d": "清", "m": "总后勤部", "h": true}, {"n": "盐运使", "d": "清", "m": "盐业总局局长", "h": false}, {"n": "道员", "d": "清", "m": "地级市领导", "h": true}, {"n": "同知", "d": "清", "m": "副市长", "h": true}, {"n": "通判", "d": "清", "m": "副市长（分管）", "h": true}, {"n": "县丞", "d": "清", "m": "副县长", "h": false}, {"n": "主簿", "d": "清", "m": "县政府办公室主任", "h": false}, {"n": "巡检", "d": "清", "m": "公安局局长/边防检查站", "h": false}, {"n": "典史", "d": "清", "m": "县公安局长/监狱长", "h": false}, {"n": "侍卫", "d": "清", "m": "中央警卫员", "h": false}, {"n": "统领", "d": "清", "m": "卫戍司令/兵种司令", "h": true}, {"n": "都统", "d": "清", "m": "军区司令", "h": true}, {"n": "散秩大臣", "d": "清", "m": "无定额高级顾问", "h": false}, {"n": "翼长", "d": "清", "m": "副旅长/分队长", "h": false}, {"n": "护军参领", "d": "清", "m": "警卫营长", "h": false}, {"n": "云麾使", "d": "清", "m": "仪仗队长", "h": false}, {"n": "整仪尉", "d": "清", "m": "礼仪官", "h": false}, {"n": "城门史", "d": "清", "m": "城门守卫", "h": false}, {"n": "亲军校", "d": "清", "m": "警卫班长", "h": false}, {"n": "骁骑校", "d": "清", "m": "骑兵队长", "h": false}, {"n": "提督", "d": "清", "m": "省军区司令", "h": true}, {"n": "总兵", "d": "清", "m": "军长/师长", "h": true}, {"n": "副将", "d": "清", "m": "旅长", "h": true}, {"n": "参将", "d": "清", "m": "团长", "h": true}, {"n": "游击", "d": "清", "m": "副团长", "h": false}, {"n": "都司", "d": "清", "m": "营长", "h": true}, {"n": "守备", "d": "清", "m": "副营长", "h": true}, {"n": "千总", "d": "清", "m": "连长", "h": false}, {"n": "把总", "d": "清", "m": "排长", "h": true}, {"n": "外委", "d": "清", "m": "编外军官", "h": false}, {"n": "副尉", "d": "清", "m": "副尉", "h": false}, {"n": "将军", "d": "清", "m": "大军区司令", "h": true}, {"n": "通政司", "d": "清", "m": "国家信访局", "h": false}, {"n": "中书", "d": "清", "m": "文秘/机要秘书", "h": false}, {"n": "助教", "d": "清", "m": "讲师/助教", "h": false}, {"n": "学录", "d": "清", "m": "教务管理员", "h": false}, {"n": "司狱", "d": "清", "m": "监狱长", "h": false}, {"n": "驿丞", "d": "清", "m": "邮政所长/驿站站长", "h": false}, {"n": "闸官", "d": "清", "m": "水闸管理员", "h": false}, {"n": "军机大臣", "d": "清", "m": "国防安全顾问", "h": true}, {"n": "军机章京", "d": "清", "m": "机要秘书", "h": true}, {"n": "学政", "d": "清", "m": "省教育厅长", "h": true}, {"n": "前锋参领", "d": "清", "m": "特种部队指挥官", "h": false}, {"n": "前锋校", "d": "清", "m": "特种部队分队长", "h": false}, {"n": "护军校", "d": "清", "m": "警卫部队分队长", "h": false}, {"n": "步军翼尉", "d": "清", "m": "京城卫戍副指挥", "h": false}, {"n": "协尉", "d": "清", "m": "京城卫戍协理官", "h": false}, {"n": "城门领", "d": "清", "m": "城门守将", "h": false}, {"n": "城门吏", "d": "清", "m": "城门守卫官", "h": false}, {"n": "掌印总统大臣", "d": "清", "m": "特种部队总司令", "h": false}, {"n": "健锐营翼长", "d": "清", "m": "特种部队副指挥", "h": false}, {"n": "州同", "d": "清", "m": "副州长", "h": false}, {"n": "州判", "d": "清", "m": "副州长助理", "h": false}, {"n": "修撰", "d": "清", "m": "高级编史官", "h": false}, {"n": "编修", "d": "清", "m": "编史官", "h": false}, {"n": "检讨", "d": "清", "m": "助理编史官", "h": false}, {"n": "祭酒", "d": "清", "m": "大学校长", "h": true}, {"n": "司业", "d": "清", "m": "副校长", "h": false}, {"n": "监丞", "d": "清", "m": "学监", "h": false}, {"n": "博士", "d": "清", "m": "教授", "h": false}, {"n": "监正", "d": "清", "m": "天文台长", "h": false}, {"n": "院使", "d": "清", "m": "医院院长", "h": false}, {"n": "评事", "d": "清", "m": "审判员", "h": false}, {"n": "六科给事中", "d": "清", "m": "监察专员", "h": false}, {"n": "宗令", "d": "清", "m": "宗族族长", "h": false}, {"n": "府丞", "d": "清", "m": "宗族事务总管", "h": false}, {"n": "掌院学士", "d": "清", "m": "翰林院长", "h": true}, {"n": "副使", "d": "清", "m": "副司长", "h": false}, {"n": "左右宗正", "d": "清", "m": "宗族副族长", "h": false}, {"n": "大理寺卿", "d": "清", "m": "最高法院院长", "h": true}, {"n": "大理寺少卿", "d": "清", "m": "最高法院副院长", "h": false}, {"n": "大理寺丞", "d": "清", "m": "审判官", "h": false}, {"n": "太常寺卿", "d": "清", "m": "礼乐局长", "h": true}, {"n": "光禄寺卿", "d": "清", "m": "宴会局长", "h": true}, {"n": "鸿胪寺卿", "d": "清", "m": "礼仪局长", "h": true}, {"n": "一等侍卫", "d": "清", "m": "御前护卫长", "h": false}, {"n": "二等侍卫", "d": "清", "m": "御前护卫副长", "h": false}, {"n": "三等侍卫", "d": "清", "m": "御前护卫", "h": false}, {"n": "蓝翎侍卫", "d": "清", "m": "御前护卫（见习）", "h": false}, {"n": "副都统", "d": "清", "m": "八旗副司令", "h": true}, {"n": "左都御史", "d": "清", "m": "最高检察长", "h": true}, {"n": "左副都御史", "d": "清", "m": "最高检察院副检察长", "h": false}, {"n": "十五道监察御史", "d": "清", "m": "省监察专员", "h": false}, {"n": "总管内务府大臣", "d": "清", "m": "皇室大管家", "h": false}, {"n": "协办大学士", "d": "清", "m": "副宰相", "h": true}, {"n": "内阁学士", "d": "清", "m": "内阁秘书", "h": true}, {"n": "领侍卫内大臣", "d": "清", "m": "御林军总司令", "h": true}, {"n": "包衣护军参领", "d": "清", "m": "内务府警卫团长", "h": false}, {"n": "包衣骁骑校", "d": "清", "m": "内务府骑兵分队长", "h": false}, {"n": "侍读学士", "d": "清", "m": "资深编史官/御前顾问", "h": false}, {"n": "丞相", "d": "秦", "m": "总理", "h": true}, {"n": "太尉", "d": "秦", "m": "国防部长", "h": true}, {"n": "御史大夫", "d": "秦", "m": "监察长", "h": true}, {"n": "奉常", "d": "秦", "m": "礼乐局长", "h": false}, {"n": "郎中令", "d": "秦", "m": "侍卫局长", "h": true}, {"n": "卫尉", "d": "秦", "m": "宫门警卫长", "h": false}, {"n": "太仆", "d": "秦", "m": "交通部长", "h": false}, {"n": "廷尉", "d": "秦", "m": "最高法院院长", "h": true}, {"n": "典客", "d": "秦", "m": "外交部长", "h": false}, {"n": "宗正", "d": "秦", "m": "宗族族长", "h": false}, {"n": "治粟内史", "d": "秦", "m": "财政部长", "h": false}, {"n": "少府", "d": "秦", "m": "宫廷财务长", "h": false}, {"n": "郡守", "d": "秦", "m": "省长", "h": true}, {"n": "郡丞", "d": "秦", "m": "副省长", "h": false}, {"n": "郡尉", "d": "秦", "m": "省军区司令", "h": true}, {"n": "县令", "d": "秦", "m": "县长", "h": false}, {"n": "县丞", "d": "秦", "m": "副县长", "h": false}, {"n": "县尉", "d": "秦", "m": "县公安局长", "h": false}, {"n": "主簿", "d": "秦", "m": "办公室主任", "h": false}, {"n": "中尉", "d": "秦", "m": "首都警备司令", "h": false}, {"n": "将作少府", "d": "秦", "m": "建设部长", "h": false}, {"n": "典属国", "d": "秦", "m": "民族事务部长", "h": false}, {"n": "国尉", "d": "秦", "m": "国防部长", "h": true}, {"n": "尚书", "d": "秦", "m": "机要秘书", "h": false}, {"n": "御史中丞", "d": "秦", "m": "副监察长", "h": false}, {"n": "侍御史", "d": "秦", "m": "监察官", "h": false}, {"n": "奉常丞", "d": "秦", "m": "礼乐局副长", "h": false}, {"n": "太乐令", "d": "秦", "m": "乐官长", "h": false}, {"n": "太祝令", "d": "秦", "m": "祭祀官", "h": false}, {"n": "大夫", "d": "秦", "m": "顾问官", "h": false}, {"n": "郎", "d": "秦", "m": "侍卫官", "h": false}, {"n": "少府丞", "d": "秦", "m": "宫廷财务副长", "h": false}, {"n": "三老", "d": "秦", "m": "乡长", "h": false}, {"n": "亭长", "d": "秦", "m": "派出所长", "h": false}, {"n": "太师", "d": "隋", "m": "荣誉头衔", "h": false}, {"n": "太傅", "d": "隋", "m": "荣誉头衔", "h": false}, {"n": "太保", "d": "隋", "m": "荣誉头衔", "h": false}, {"n": "太尉", "d": "隋", "m": "荣誉头衔", "h": false}, {"n": "司徒", "d": "隋", "m": "荣誉头衔", "h": false}, {"n": "司空", "d": "隋", "m": "荣誉头衔", "h": false}, {"n": "尚书令", "d": "隋", "m": "宰相", "h": true}, {"n": "左右仆射", "d": "隋", "m": "副宰相", "h": false}, {"n": "纳言", "d": "隋", "m": "副相", "h": true}, {"n": "内史令", "d": "隋", "m": "秘书长", "h": true}, {"n": "尚书", "d": "隋", "m": "部长", "h": false}, {"n": "侍郎", "d": "隋", "m": "副部长", "h": false}, {"n": "员外郎", "d": "隋", "m": "副司长", "h": false}, {"n": "御史大夫", "d": "隋", "m": "首席检察官", "h": false}, {"n": "监察御史", "d": "隋", "m": "监察专员", "h": false}, {"n": "大理卿", "d": "隋", "m": "最高法院院长", "h": true}, {"n": "太常卿", "d": "隋", "m": "礼乐局长", "h": false}, {"n": "祭酒", "d": "隋", "m": "大学校长", "h": false}, {"n": "县令", "d": "隋", "m": "县长", "h": false}, {"n": "刺史", "d": "隋", "m": "地级市长", "h": false}, {"n": "大将军", "d": "隋", "m": "大军区司令", "h": false}, {"n": "将军", "d": "隋", "m": "军区司令", "h": false}, {"n": "内史舍人", "d": "隋", "m": "机要秘书", "h": false}, {"n": "给事黄门侍郎", "d": "隋", "m": "审核官", "h": false}, {"n": "治书侍御史", "d": "隋", "m": "副检察官", "h": false}, {"n": "上州刺史", "d": "隋", "m": "兼市长", "h": false}, {"n": "雍州牧", "d": "隋", "m": "直辖市长", "h": false}, {"n": "长史", "d": "隋", "m": "府州军佐", "h": false}, {"n": "县丞", "d": "隋", "m": "副县长", "h": false}, {"n": "县尉", "d": "隋", "m": "公安局长", "h": false}, {"n": "鹰扬郎将", "d": "隋", "m": "府兵司令", "h": true}, {"n": "都督", "d": "隋", "m": "大军区司令", "h": false}, {"n": "通守", "d": "隋", "m": "副郡守", "h": false}, {"n": "谒者大夫", "d": "隋", "m": "礼仪使", "h": false}, {"n": "司隶大夫", "d": "隋", "m": "巡察使", "h": false}];
+  var input = document.getElementById('searchInput');
+  var results = document.getElementById('searchResults');
+  var clearBtn = document.getElementById('clearSearch');
+  var selectedIdx = -1;
+
+  function renderItems(items) {
+    if (items.length === 0) {
+      return '<div class="search-empty">未找到匹配的官职</div>';
+    }
+    var html = '';
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var link = 'positions/' + encodeURIComponent(item.n) + '.html';
+      html += '<a class="search-item" href="' + link + '" data-idx="' + i + '">' +
+        '<span class="si-name">' + item.n + '</span>' +
+        '<span class="si-dynasty">' + item.d + '朝</span>' +
+        '<span class="si-modern">≈ ' + item.m + '</span>' +
+        '<span class="si-link">→</span>' +
+        '</a>';
+    }
+    return html;
+  }
+
+  function doSearch(query) {
+    if (!query) {
+      results.classList.remove('show');
+      clearBtn.style.display = 'none';
+      return;
+    }
+    clearBtn.style.display = 'block';
+    var q = query.toLowerCase();
+    var matched = [];
+    var SEARCH_LIMIT = 30;
+    for (var i = 0; i < SEARCH_INDEX.length && matched.length < SEARCH_LIMIT; i++) {
+      if (SEARCH_INDEX[i].n.toLowerCase().indexOf(q) !== -1) {
+        matched.push(SEARCH_INDEX[i]);
+      }
+    }
+    results.innerHTML = renderItems(matched);
+    results.classList.add('show');
+    selectedIdx = -1;
+  }
+
+  input.addEventListener('input', function() { doSearch(this.value); });
+
+  input.addEventListener('keydown', function(e) {
+    var items = results.querySelectorAll('.search-item');
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      selectedIdx = Math.min(selectedIdx + 1, items.length - 1);
+      items.forEach(function(el, i) { el.style.background = i === selectedIdx ? 'rgba(139,0,0,0.1)' : ''; });
+      if (selectedIdx >= 0) items[selectedIdx].scrollIntoView({ block: 'nearest' });
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      selectedIdx = Math.max(selectedIdx - 1, -1);
+      items.forEach(function(el, i) { el.style.background = i === selectedIdx ? 'rgba(139,0,0,0.1)' : ''; });
+    } else if (e.key === 'Enter' && selectedIdx >= 0 && items[selectedIdx]) {
+      window.location.href = items[selectedIdx].href;
+    } else if (e.key === 'Escape') {
+      results.classList.remove('show');
+      input.blur();
+    }
+  });
+
+  input.addEventListener('focus', function() { if (this.value) doSearch(this.value); });
+
+  document.addEventListener('click', function(e) {
+    if (!e.target.closest('.search-box')) results.classList.remove('show');
+  });
+
+  clearBtn.addEventListener('click', function() {
+    input.value = '';
+    results.classList.remove('show');
+    clearBtn.style.display = 'none';
+    input.focus();
+  });
+  </script>
+</body>
+</html>

@@ -1,0 +1,222 @@
+{
+  "_comment": "官职历史沿革：同一职能在不同朝代的不同名称。生成官职详情页时，会自动查询此表并扩展历官演变表。",
+
+  "chief_censor": {
+    "name": "御史大夫/都御史（监察长官）",
+    "note": "秦汉始置御史大夫，掌监察百官。明清改制为都察院，长官称左右都御史/左都御史。",
+    "members": [
+      {"pos": "御史大夫", "dynasties": ["秦", "汉", "隋", "唐", "元"]},
+      {"pos": "左右都御史", "dynasties": ["明"]},
+      {"pos": "左都御史", "dynasties": ["清"]}
+    ]
+  },
+
+  "chancellor": {
+    "name": "宰相/丞相（百官之首）",
+    "note": "辅佐皇帝总理国政的最高行政长官。秦汉丞相、汉末至唐尚书令/中书令、宋同中书门下平章事、元左右丞相、明内阁大学士、清大学士/军机大臣。",
+    "members": [
+      {"pos": "丞相", "dynasties": ["秦", "汉"]},
+      {"pos": "尚书令", "dynasties": ["汉", "唐"]},
+      {"pos": "中书令", "dynasties": ["唐", "元"]},
+      {"pos": "同中书门下平章事", "dynasties": ["宋"]},
+      {"pos": "左右丞相", "dynasties": ["元"]},
+      {"pos": "内阁大学士", "dynasties": ["明"]},
+      {"pos": "大学士", "dynasties": ["清"]},
+      {"pos": "军机大臣", "dynasties": ["清"]}
+    ]
+  },
+
+  "vice_chancellor": {
+    "name": "副宰相/副相（宰相副手）",
+    "note": "宰相之副，协理国政。各朝名称：汉唐侍中、隋纳言、隋唐左右仆射、宋参知政事、元平章政事、明内阁学士/各部尚书兼衔、清协办大学士。",
+    "members": [
+      {"pos": "侍中", "dynasties": ["汉", "唐"]},
+      {"pos": "纳言", "dynasties": ["隋"]},
+      {"pos": "左右仆射", "dynasties": ["隋", "唐"]},
+      {"pos": "参知政事", "dynasties": ["宋"]},
+      {"pos": "平章政事", "dynasties": ["元"]},
+      {"pos": "协办大学士", "dynasties": ["清"]}
+    ]
+  },
+
+  "chief_justice": {
+    "name": "廷尉/大理寺卿（最高法院院长）",
+    "note": "秦汉称廷尉，掌刑狱。隋唐宋明清改称大理寺卿（隋一度称大理卿），掌审谳重案。",
+    "members": [
+      {"pos": "廷尉", "dynasties": ["秦", "汉"]},
+      {"pos": "大理卿", "dynasties": ["隋"]},
+      {"pos": "大理寺卿", "dynasties": ["唐", "宋", "明", "清"]}
+    ]
+  },
+
+  "vice_chief_justice": {
+    "name": "廷尉丞/大理寺少卿（最高法院副院长）",
+    "note": "廷尉/大理寺卿之副，协理刑狱。",
+    "members": [
+      {"pos": "廷尉丞", "dynasties": ["汉"]},
+      {"pos": "大理寺少卿", "dynasties": ["明", "清"]}
+    ]
+  },
+
+  "provincial_governor": {
+    "name": "郡守/刺史/知州/布政使（省长/地级市长）",
+    "note": "地方最高行政长官。秦称郡守，汉改太守，隋唐为刺史，宋元明清为知州/知府/布政使。",
+    "members": [
+      {"pos": "郡守", "dynasties": ["秦"]},
+      {"pos": "太守", "dynasties": ["汉"]},
+      {"pos": "刺史", "dynasties": ["唐"]},
+      {"pos": "上州刺史", "dynasties": ["隋"]},
+      {"pos": "知州", "dynasties": ["明", "元", "清"]},
+      {"pos": "知府", "dynasties": ["宋", "明"]},
+      {"pos": "路总管", "dynasties": ["元"]},
+      {"pos": "布政使", "dynasties": ["明", "清"]}
+    ]
+  },
+
+  "county_magistrate": {
+    "name": "县令/知县（县长）",
+    "note": "县级行政长官。秦汉唐宋隋多称县令，元称县尹，明清称知县。",
+    "members": [
+      {"pos": "县令", "dynasties": ["秦", "汉", "唐", "宋", "隋"]},
+      {"pos": "县长", "dynasties": ["汉"]},
+      {"pos": "县尹", "dynasties": ["元"]},
+      {"pos": "知县", "dynasties": ["明", "宋", "清"]}
+    ]
+  },
+
+  "defense_minister": {
+    "name": "太尉/司马/兵部尚书（国防部长）",
+    "note": "掌军事的最高长官。周称司马，秦汉称太尉/国尉，宋称枢密使，元称知枢密院事，明清为兵部尚书。",
+    "members": [
+      {"pos": "司马", "dynasties": ["周", "唐"]},
+      {"pos": "国尉", "dynasties": ["秦"]},
+      {"pos": "太尉", "dynasties": ["秦", "汉"]},
+      {"pos": "枢密使", "dynasties": ["宋"]},
+      {"pos": "知枢密院事", "dynasties": ["元"]},
+      {"pos": "兵部尚书", "dynasties": ["明"]}
+    ]
+  },
+
+  "ritual_director": {
+    "name": "奉常/太常/太常寺卿（礼乐局长）",
+    "note": "掌礼仪祭祀。秦称奉常，汉改太常，隋称太常卿，唐宋明清为太常寺卿。",
+    "members": [
+      {"pos": "奉常", "dynasties": ["秦"]},
+      {"pos": "太常", "dynasties": ["汉"]},
+      {"pos": "太常卿", "dynasties": ["隋"]},
+      {"pos": "太常寺卿", "dynasties": ["唐", "宋", "明", "清"]}
+    ]
+  },
+
+  "finance_minister": {
+    "name": "治粟内史/大司农/三司使（财政部长）",
+    "note": "掌钱谷财税。秦称治粟内史，汉改大司农，宋为三司使。",
+    "members": [
+      {"pos": "治粟内史", "dynasties": ["秦"]},
+      {"pos": "大司农", "dynasties": ["汉"]},
+      {"pos": "三司使", "dynasties": ["宋"]}
+    ]
+  },
+
+  "clan_chief": {
+    "name": "宗正/宗正卿/宗令（宗族族长）",
+    "note": "掌皇族宗谱事务。秦汉称宗正，唐宋改宗正卿，明清为宗令。",
+    "members": [
+      {"pos": "宗正", "dynasties": ["秦", "汉"]},
+      {"pos": "宗正卿", "dynasties": ["唐", "宋"]},
+      {"pos": "宗令", "dynasties": ["明", "清"]}
+    ]
+  },
+
+  "university_chancellor": {
+    "name": "祭酒/国子监祭酒（大学校长）",
+    "note": "国子监/太学主官。唐宋明清隋称祭酒，元因改国子监为蒙古国子监，回称祭酒。",
+    "members": [
+      {"pos": "祭酒", "dynasties": ["唐", "宋", "明", "清", "隋"]},
+      {"pos": "国子监祭酒", "dynasties": ["元"]}
+    ]
+  },
+
+  "sacrificial_officer": {
+    "name": "太祝/太祝令（祭祀官）",
+    "note": "掌祭祀祝祷。周称太祝，秦为太祝令。",
+    "members": [
+      {"pos": "太祝", "dynasties": ["周"]},
+      {"pos": "太祝令", "dynasties": ["秦"]}
+    ]
+  },
+
+  "scribe_chief": {
+    "name": "太史/太史令（史官长）",
+    "note": "掌修史及观天象。周称太史，秦汉唐为太史令。",
+    "members": [
+      {"pos": "太史", "dynasties": ["周"]},
+      {"pos": "太史令", "dynasties": ["汉", "唐"]}
+    ]
+  },
+
+  "imperial_guard_chief": {
+    "name": "卫将军/虎贲（禁卫军司令）",
+    "note": "掌宫禁警卫。周有虎贲氏，秦汉为卫将军。",
+    "members": [
+      {"pos": "虎贲", "dynasties": ["周"]},
+      {"pos": "卫将军", "dynasties": ["汉"]}
+    ]
+  },
+
+  "capital_governor": {
+    "name": "府尹/雍州牧（直辖市长）",
+    "note": "京师/陪都最高行政长官。",
+    "members": [
+      {"pos": "雍州牧", "dynasties": ["隋"]},
+      {"pos": "府尹", "dynasties": ["唐", "明"]}
+    ]
+  },
+
+  "deputy_censor": {
+    "name": "御史中丞（御史台副长）",
+    "note": "御史大夫/御史中丞之副。明清改称副都御史/佥都御史。",
+    "members": [
+      {"pos": "御史中丞", "dynasties": ["秦", "唐", "宋"]},
+      {"pos": "佥都御史", "dynasties": ["明"]}
+    ]
+  },
+
+  "secretariat": {
+    "name": "中书舍人/军机章京（机要秘书）",
+    "note": "掌诏令文书。",
+    "members": [
+      {"pos": "内史", "dynasties": ["周"]},
+      {"pos": "中书舍人", "dynasties": ["唐"]},
+      {"pos": "内史舍人", "dynasties": ["隋"]},
+      {"pos": "军机章京", "dynasties": ["清"]}
+    ]
+  },
+
+  "secretariat_chief": {
+    "name": "内史令/尚书令/翰林学士承旨（机要首长）",
+    "note": "机要机构首长。",
+    "members": [
+      {"pos": "内史令", "dynasties": ["隋"]},
+      {"pos": "尚书令", "dynasties": ["汉", "唐"]},
+      {"pos": "翰林学士承旨", "dynasties": ["宋", "元"]}
+    ]
+  },
+
+  "reviewing_secretary": {
+    "name": "给事中/六科给事中（审核官）",
+    "note": "掌封驳诏书、审核奏章。隋称给事黄门侍郎，明清为都给事中/六科给事中。",
+    "members": [
+      {"pos": "给事黄门侍郎", "dynasties": ["隋"]},
+      {"pos": "给事中", "dynasties": ["唐", "明"]}
+    ]
+  },
+
+  "imperial_clerk": {
+    "name": "大夫/御史大夫（侍从/监察官）",
+    "note": "周代为爵称，秦汉为侍从/监察官，明清专指监察长官。",
+    "members": [
+      {"pos": "大夫", "dynasties": ["周", "秦", "唐"]}
+    ]
+  }
+}

@@ -1,0 +1,1038 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>明朝官职架构 · 中国古代官职可视化</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.4.3/dist/echarts.min.js"></script>
+  <style>
+    :root { --red: #8B0000; --gold: #B8860B; --gold-light: #DAA520; --cream: #FFF8DC; --parchment: #F5F0E1; --dark: #3C2415; --wood: #5C3A21; --border: #C4A97D; }
+    body { font-family: "Noto Serif SC", "Source Han Serif SC", "SimSun", "STSong", serif; color: var(--dark); background: var(--cream); }
+    .dynasty-header { background: linear-gradient(135deg, var(--red), #B22222, var(--red)); color: var(--gold-light); padding: 2rem 0; text-align: center; border-bottom: 4px solid var(--gold); position: relative; }
+    .dynasty-header h1 { font-size: 3rem; font-weight: 700; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); letter-spacing: 0.5em; }
+    .dynasty-header .period { font-size: 1.2rem; color: #FFD700; letter-spacing: 0.3em; }
+    .dynasty-header .subtitle { font-size: 1rem; color: #FFE4B5; opacity: 0.9; }
+    .nav-tabs { border-bottom: 2px solid var(--gold); justify-content: center; background: var(--parchment); padding-top: 0.5rem; }
+    .nav-tabs .nav-link { color: var(--wood); border: 1px solid transparent; border-radius: 8px 8px 0 0; padding: 0.8rem 1.8rem; font-size: 1.1rem; transition: all 0.3s; cursor: pointer; }
+    .nav-tabs .nav-link:hover { border-color: var(--border) var(--border) transparent; background: rgba(184,134,11,0.08); }
+    .nav-tabs .nav-link.active { color: var(--red); background: var(--cream); border-color: var(--gold) var(--gold) var(--cream); font-weight: 700; }
+    .tab-content { background: var(--cream); border: 1px solid var(--border); border-top: none; border-radius: 0 0 8px 8px; padding: 2rem; min-height: 500px; overflow: hidden; }
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+    .overview-card { background: linear-gradient(135deg, #FFFDF5, var(--cream)); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin-bottom: 2rem; }
+    .overview-card .label { color: var(--red); font-weight: 600; min-width: 80px; }
+    .rank-table { width: 100%; border-collapse: collapse; }
+    .rank-table th { background: var(--red); color: var(--gold-light); padding: 12px 16px; font-weight: 600; text-align: center; border: 1px solid var(--red); }
+    .rank-table td { padding: 10px 16px; border: 1px solid var(--border); text-align: center; vertical-align: middle; }
+    .rank-table tr:nth-child(even) { background: rgba(184,134,11,0.05); }
+    .rank-table tr:hover { background: rgba(139,0,0,0.06); }
+    .rank-badge { display: inline-block; background: var(--red); color: var(--gold-light); padding: 2px 12px; border-radius: 4px; font-weight: 700; font-size: 0.9rem; }
+    #salary-chart { width: 100%; height: 500px; }
+    .info-card { background: #FFFDF5; border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+    .info-card .label { color: var(--red); font-weight: 600; }
+    .note { color: #888; font-size: 0.85rem; }
+    .back-link { color: var(--gold-light); text-decoration: none; position: absolute; left: 2rem; top: 50%; transform: translateY(-50%); }
+    .back-link:hover { color: #FFD700; }
+
+    /* ===== 树形组织架构图 ===== */
+    .tree { text-align: center; padding: 20px 0; white-space: nowrap; }
+    .tree ul { list-style: none; margin: 0; padding: 0; padding-top: 20px; position: relative; }
+    .tree > ul { display: inline-block; text-align: center; white-space: normal; }
+    .tree li { display: inline-block; vertical-align: top; text-align: center; padding: 20px 6px 0 6px; position: relative; white-space: nowrap; }
+    .tree li::before, .tree li::after { content: ''; position: absolute; top: 0; right: 50%; border-top: 2px solid var(--gold); width: 50%; height: 20px; }
+    .tree li::after { right: auto; left: 50%; border-left: 2px solid var(--gold); }
+    .tree li:only-child::after, .tree li:only-child::before { display: none; }
+    .tree li:only-child { padding-top: 0; }
+    .tree li:first-child::before, .tree li:last-child::after { border: 0 none; }
+    .tree li:last-child::before { border-right: 2px solid var(--gold); border-radius: 0 5px 0 0; }
+    .tree li:first-child::after { border-radius: 5px 0 0 0; }
+    .tree ul ul::before { content: ''; position: absolute; top: 0; left: 50%; border-left: 2px solid var(--gold); width: 0; height: 20px; }
+    .tree .node { display: inline-block; border: 2px solid var(--gold); border-radius: 8px; padding: 0; text-decoration: none; position: relative; transition: all 0.3s; min-width: 80px; max-width: 180px; }
+    .tree .node-group { border: 2px dashed var(--gold); background: rgba(184,134,11,0.08); min-width: 110px; max-width: 220px; overflow: hidden; }
+    .tree .node-dept { border: 2px solid var(--gold); background: #FFFDF5; min-width: 110px; max-width: 200px; overflow: hidden; }
+    .tree .node-group:hover, .tree .node-dept:hover { transform: translateY(-1px); box-shadow: 0 2px 8px rgba(184,134,11,0.25); }
+    .tree .node .node-title { background: var(--red); color: var(--gold-light); padding: 6px 12px; border-radius: 6px 6px 0 0; font-weight: 700; font-size: 14px; }
+    .tree .node-group .node-title { background: linear-gradient(135deg, var(--gold), #A07708); color: var(--cream); font-weight: 700; font-size: 14px; letter-spacing: 0.1em; padding: 8px 12px; }
+    .tree .node-dept .node-title { background: linear-gradient(135deg, #C8951F, #8B6914); color: var(--cream); font-weight: 700; font-size: 14px; padding: 7px 12px; }
+    .tree .node .node-sub { padding: 4px 8px; font-size: 11px; color: var(--wood); background: #FFFDF5; border-radius: 0 0 6px 6px; }
+    .tree .node-group .node-sub { background: rgba(255,248,220,0.7); color: var(--gold); font-weight: 600; font-size: 11px; padding: 5px 10px 7px; border-top: 1px dashed rgba(184,134,11,0.4); }
+    .tree .node-dept .node-sub { background: #FFF8E7; color: var(--wood); font-weight: 600; font-size: 11px; padding: 4px 10px 6px; border-top: 1px solid rgba(184,134,11,0.3); }
+    .tree .node:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(139,0,0,0.2); }
+    .tree .node .toggle { cursor: pointer; user-select: none; display: inline-block; margin-left: 4px; font-size: 12px; color: var(--gold-light); }
+    .tree .node .toggle:hover { color: #FFD700; }
+    .tree li.collapsed > ul { display: none; }
+    .tree-legend { text-align: center; font-size: 0.85rem; color: var(--wood); margin-bottom: 1rem; }
+    .tree-legend .legend-item { display: inline-block; width: 32px; height: 18px; vertical-align: middle; margin: 0 2px; }
+    .tree-legend .legend-group { background: linear-gradient(180deg, var(--gold) 55%, rgba(255,248,220,0.7) 55%); border: 2px dashed var(--gold); border-radius: 4px; }
+    .tree-legend .legend-dept { background: linear-gradient(180deg, #C8951F 55%, #FFF8E7 55%); border: 2px solid var(--gold); border-radius: 4px; }
+    .tree-legend .legend-pos { background: linear-gradient(180deg, var(--red) 55%, #FFFDF5 55%); border: 2px solid var(--gold); border-radius: 4px; }
+
+    /* ===== 官职信息弹窗 ===== */
+    #pos-tooltip { display: none; position: fixed; z-index: 9999; background: #FFFDF5; border: 2px solid var(--gold); border-radius: 10px; padding: 0; max-width: 380px; min-width: 250px; box-shadow: 0 8px 30px rgba(0,0,0,0.2); }
+    #pos-tooltip .tip-footer { padding: 8px 14px; text-align: center; border-top: 1px dashed var(--border); cursor: pointer; color: var(--gold); font-size: 0.8rem; transition: background 0.2s; }
+    #pos-tooltip .tip-footer:hover { background: rgba(184,134,11,0.08); color: var(--red); text-decoration: underline; }
+    #pos-tooltip .tip-header { background: var(--red); color: var(--gold-light); padding: 10px 14px; border-radius: 8px 8px 0 0; font-weight: 700; font-size: 1rem; display: flex; justify-content: space-between; align-items: center; }
+    #pos-tooltip .tip-modern { display: inline-block; background: var(--gold); color: #FFF; font-size: 0.8rem; padding: 2px 10px; border-radius: 10px; font-weight: normal; }
+    #pos-tooltip .tip-desc { padding: 10px 14px 6px; font-size: 0.88rem; color: var(--wood); border-bottom: 1px dashed var(--border); }
+    #pos-tooltip .tip-evolution { padding: 8px 14px 12px; font-size: 0.82rem; }
+    #pos-tooltip .tip-evolution .evo-row { display: flex; padding: 2px 0; }
+    #pos-tooltip .tip-evolution .evo-dynasty { color: var(--red); font-weight: 600; min-width: 50px; flex-shrink: 0; }
+    #pos-tooltip .tip-evolution .evo-desc { color: var(--dark); }
+    #pos-tooltip .tip-none { padding: 14px; color: #999; font-size: 0.85rem; text-align: center; }
+    .node[data-pos] { cursor: pointer; }
+    .rank-table td[data-pos] { cursor: pointer; }
+    .pos-tag { cursor: pointer; padding: 0 2px; border-radius: 3px; transition: all 0.15s; white-space: nowrap; }
+    .pos-tag:hover { background: rgba(139,0,0,0.1); text-decoration: underline; text-decoration-color: var(--gold); text-underline-offset: 2px; }
+    .node[data-pos]:hover .node-title { background: #B22222 !important; }
+
+    .rank-cat-btn { background: var(--cream); color: var(--wood); border: 1px solid var(--border); padding: 6px 18px; font-size: 0.95rem; font-family: inherit; border-radius: 6px; cursor: pointer; transition: all 0.3s; }
+    .rank-cat-btn:hover { border-color: var(--gold); background: rgba(184,134,11,0.1); }
+    .rank-cat-btn.active { background: var(--red); color: var(--gold-light); border-color: var(--red); font-weight: 700; }
+
+    .history-timeline { position: relative; padding: 0; }
+    .history-timeline .era { margin-bottom: 2rem; border-left: 3px solid var(--gold); padding-left: 1.5rem; position: relative; }
+    .history-timeline .era::before { content: ''; position: absolute; left: -7px; top: 4px; width: 11px; height: 11px; background: var(--red); border: 2px solid var(--gold); border-radius: 50%; }
+    .history-timeline .era h4 { color: var(--red); font-weight: 700; margin-bottom: 0.3rem; }
+    .history-timeline .era .period { color: var(--gold); font-size: 0.85rem; margin-bottom: 0.5rem; }
+    .history-timeline .era p { margin-bottom: 0.3rem; font-size: 0.92rem; }
+    .history-timeline .era .change { display: inline-block; background: rgba(139,0,0,0.08); color: var(--red); padding: 1px 8px; border-radius: 4px; font-size: 0.85rem; margin-top: 0.2rem; }
+
+    @media (max-width: 768px) { .dynasty-header h1 { font-size: 2rem; } .tab-content { padding: 1rem; } .rank-table th, .rank-table td { padding: 6px 8px; font-size: 0.85rem; } }
+
+    /* ===== 官职详情页 ===== */
+    .pos-detail-card { background: linear-gradient(135deg, #FFFDF5, var(--cream)); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .pos-detail-card h2 { color: var(--red); font-weight: 700; margin-bottom: 0.3rem; }
+    .pos-detail-card .modern-tag { display: inline-block; background: var(--gold); color: #FFF; font-size: 0.85rem; padding: 2px 10px; border-radius: 10px; font-weight: normal; }
+    .pos-detail-card .desc { color: var(--wood); margin-top: 0.5rem; line-height: 1.7; }
+    .pos-evo-table { width: 100%; max-width: 500px; }
+    .pos-evo-table td { padding: 6px 12px; border: 1px solid var(--border); }
+    .pos-evo-table td:first-child { font-weight: 700; color: var(--red); width: 60px; background: rgba(139,0,0,0.04); }
+    .gantt-chart { background: #FFFDF5; border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem 1rem; overflow-x: auto; }
+    .gantt-chart .gantt-title { font-weight: 700; color: var(--red); margin-bottom: 1rem; }
+    .gantt-row { display: flex; align-items: center; margin-bottom: 2px; height: 26px; font-size: 0.85rem; }
+    .gantt-row .gantt-label { font-size: 0.78rem; }
+    .gantt-label { width: 72px; flex-shrink: 0; text-align: right; padding-right: 10px; font-size: 0.82rem; color: var(--wood); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .gantt-track { flex: 1; height: 100%; position: relative; min-height: 24px; background: rgba(184,134,11,0.04); border: 1px solid rgba(184,134,11,0.15); border-radius: 3px; }
+    .gantt-bar { position: absolute; top: 0; height: 100%; min-width: 2px; border-radius: 3px; cursor: help; transition: opacity 0.2s; }
+    .gantt-bar:hover { opacity: 0.8; }
+    .gantt-bar.holder { background: #5B7DB1; border: 1px solid #3D5A80; }
+    .gantt-bar.holder:nth-child(even) { background: #6B8EBA; }
+    .gantt-axis { display: flex; margin-left: 72px; height: 20px; position: relative; font-size: 0.75rem; color: #999; }
+    .gantt-axis .gantt-tick { position: absolute; transform: translateX(-50%); }</style>
+</head>
+<body>
+  <header class="dynasty-header">
+    <span class="back-link" style="cursor:pointer;" onclick="history.back()">← 返回</span>
+    <div class="container">
+      <h1>明 朝 官 制</h1>
+      <div class="period">1368–1644 · 定都南京（永乐后迁北京）</div>
+      <div class="subtitle">内阁制、六部直奏制、都察院制、三司制、卫所制</div>
+    </div>
+  </header>
+
+  <div class="container mt-4">
+    <div class="overview-card">
+      <div class="row">
+        <div class="col-md-4 mb-2 mb-md-0"><span class="label">品级制度</span><br>九品十八级（每品分正、从，共十八级），未入流</div>
+        <div class="col-md-4 mb-2 mb-md-0"><span class="label">俸禄制度</span><br>明行俸禄制，以米（石）计算，外官无养廉银</div>
+        <div class="col-md-4"><span class="label">官制特色</span><br>内阁制、六部直奏制、都察院制、三司制、卫所制</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="container mb-5">
+    <ul class="nav nav-tabs" id="mainTabs">
+      <li class="nav-item"><button class="nav-link active" data-tab="org">🏛 组织架构</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="rank">📜 官阶品级表</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="salary">📊 俸禄对比</button></li>
+      <li class="nav-item"><button class="nav-link" data-tab="history">📖 历朝差异</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <div class="tab-pane active" id="tab-org">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h3 style="color:var(--red);">明朝中央政府组织架构</h3>
+          <span class="note">🖱 可拖拽平移 · 点击 [＋/－] 展开/收起</span>
+        </div>
+        <div class="tree-legend"><span class="legend-item legend-group"></span> 金顶虚框 = 分组　·　<span class="legend-item legend-dept"></span> 金顶实框 = 部门　·　<span class="legend-item legend-pos"></span> 红顶 = 职位/品级</div>
+        <div id="org-tree-container" class="tree" style="overflow-x:auto;overflow-y:hidden;padding:20px 0;min-height:500px;max-width:100%;">
+          <div style="text-align:center;color:var(--wood);padding:4rem;">⏳ 加载组织架构图中...</div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-rank">
+        <h3 style="color:var(--red);">明朝品级官阶表</h3>
+        <p class="text-muted">九品十八级（每品分正、从，共十八级），未入流</p>
+        <div class="mb-3 d-flex flex-wrap gap-2">
+          <button class="btn btn-sm rank-cat-btn active" data-cat="文职京官">文职京官</button>
+          <button class="btn btn-sm rank-cat-btn" data-cat="文职外官">文职外官</button>
+          <button class="btn btn-sm rank-cat-btn" data-cat="武职京官">武职京官</button>
+          <button class="btn btn-sm rank-cat-btn" data-cat="武职外官">武职外官</button>
+        </div>
+        <div class="table-responsive">
+          <table class="rank-table">
+            <thead><tr>
+              <th style="width:12%">品级</th>
+              <th style="width:60%">主要官职</th>
+              <th style="width:28%">备注</th>
+            </tr></thead>
+            <tbody id="rank-body-文职京官" style="display:table-row-group">
+                <tr>
+                    <td><span class="rank-badge">正一品</span></td>
+                    <td style="text-align:left;">太师、太傅、太保</td>
+                    <td>最高荣誉衔，极少实授</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从一品</span></td>
+                    <td style="text-align:left;">少师、少傅、少保、太子太师、太子太傅、太子太保、宗人府宗令</td>
+                    <td>三孤及加官赠官</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正二品</span></td>
+                    <td style="text-align:left;">太子少师、太子少傅、太子少保、六部尚书、都察院左右都御史、詹事</td>
+                    <td>六部尚书为实际最高行政长官</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从二品</span></td>
+                    <td style="text-align:left;">内阁大学士、翰林院掌院学士、都察院左右副都御史、通政使、大理寺卿、詹事府少詹事</td>
+                    <td>大学士品级虽低于尚书，但权重</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正三品</span></td>
+                    <td style="text-align:left;">六部侍郎、光禄寺卿、太仆寺卿、太常寺卿、佥都御史、顺天府/应天府府尹、祭酒</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从三品</span></td>
+                    <td style="text-align:left;">光禄寺少卿、太仆寺少卿、太常寺少卿、鸿胪寺卿、各寺少卿、府丞</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正四品</span></td>
+                    <td style="text-align:left;">国子监司业、内阁侍读学士、侍讲学士、通政司副使、大理寺少卿</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从四品</span></td>
+                    <td style="text-align:left;">修撰、鸿胪寺少卿、都给事中</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正五品</span></td>
+                    <td style="text-align:left;">翰林院学士、六部郎中、员外郎、监察御史、给事中</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从五品</span></td>
+                    <td style="text-align:left;">翰林院侍读、侍讲、六部员外郎、主事</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正六品</span></td>
+                    <td style="text-align:left;">大理寺丞、国子监博士、助教、六部主事、院判、钦天监监正</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从六品</span></td>
+                    <td style="text-align:left;">翰林院修撰、光禄寺署正、钦天监监副</td>
+                    <td>状元授修撰</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正七品</span></td>
+                    <td style="text-align:left;">翰林院编修、都给事中、监察御史、通政司知事</td>
+                    <td>榜眼探花授编修</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从七品</span></td>
+                    <td style="text-align:left;">翰林院检讨、中书、给事中</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正八品</span></td>
+                    <td style="text-align:left;">国子监助教、翰林院典籍、太医院御医、钦天监主簿</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从八品</span></td>
+                    <td style="text-align:left;">太常寺博士、鸿胪寺主簿</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正九品</span></td>
+                    <td style="text-align:left;">翰林院侍诏、司牲局大使</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从九品</span></td>
+                    <td style="text-align:left;">翰林院侍诏、太常寺司乐、鸿胪寺鸣赞</td>
+                    <td></td>
+                </tr>
+            </tbody>
+            <tbody id="rank-body-文职外官" style="display:none">
+                <tr>
+                    <td><span class="rank-badge">正二品</span></td>
+                    <td style="text-align:left;">左右都督</td>
+                    <td>五军都督府长官</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从二品</span></td>
+                    <td style="text-align:left;">布政使</td>
+                    <td>一省民政长官</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正三品</span></td>
+                    <td style="text-align:left;">按察使、都指挥使、府尹</td>
+                    <td>按察使掌司法，都指挥使掌军务</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从三品</span></td>
+                    <td style="text-align:left;">参政、都指挥同知</td>
+                    <td>参赞政务</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正四品</span></td>
+                    <td style="text-align:left;">知府、卫指挥使、参议、都指挥佥事</td>
+                    <td>知府掌一府</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从四品</span></td>
+                    <td style="text-align:left;">盐运使、宣慰使</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正五品</span></td>
+                    <td style="text-align:left;">同知、卫指挥同知、宣慰同知</td>
+                    <td>同知为知府佐贰</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从五品</span></td>
+                    <td style="text-align:left;">知州、盐运副使</td>
+                    <td>掌一州政务</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正六品</span></td>
+                    <td style="text-align:left;">通判、京县知县、千户</td>
+                    <td>通判分掌粮盐、水利</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从六品</span></td>
+                    <td style="text-align:left;">州同、卫经历</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正七品</span></td>
+                    <td style="text-align:left;">知县、府学教授、百户</td>
+                    <td>亲民之官，一县之长</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从七品</span></td>
+                    <td style="text-align:left;">州判、县学教谕</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正八品</span></td>
+                    <td style="text-align:left;">县丞、府学训导</td>
+                    <td>知县佐贰</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从八品</span></td>
+                    <td style="text-align:left;">县丞、州学正</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正九品</span></td>
+                    <td style="text-align:left;">主簿、巡检</td>
+                    <td>掌簿记、治安</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从九品</span></td>
+                    <td style="text-align:left;">典史、驿丞、闸官</td>
+                    <td>未入流实同从九品</td>
+                </tr>
+            </tbody>
+            <tbody id="rank-body-武职京官" style="display:none">
+                <tr>
+                    <td><span class="rank-badge">正一品</span></td>
+                    <td style="text-align:left;">左右都督（五军都督府）</td>
+                    <td>五军都督府最高长官</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从一品</span></td>
+                    <td style="text-align:left;">都督同知</td>
+                    <td>五军都督府副长官</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正二品</span></td>
+                    <td style="text-align:left;">都督佥事、锦衣卫指挥使</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从二品</span></td>
+                    <td style="text-align:left;">京卫指挥使</td>
+                    <td>京畿卫所长官</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正三品</span></td>
+                    <td style="text-align:left;">京卫指挥同知</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从三品</span></td>
+                    <td style="text-align:left;">京卫指挥佥事</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正四品</span></td>
+                    <td style="text-align:left;">千户</td>
+                    <td>统兵1120人</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从四品</span></td>
+                    <td style="text-align:left;">副千户</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正五品</span></td>
+                    <td style="text-align:left;">镇抚</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从五品</span></td>
+                    <td style="text-align:left;">百户</td>
+                    <td>统兵112人</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正六品</span></td>
+                    <td style="text-align:left;">试百户</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从六品</span></td>
+                    <td style="text-align:left;">总旗</td>
+                    <td>统兵50人</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正七品</span></td>
+                    <td style="text-align:left;">小旗</td>
+                    <td>统兵10人</td>
+                </tr>
+            </tbody>
+            <tbody id="rank-body-武职外官" style="display:none">
+                <tr>
+                    <td><span class="rank-badge">正二品</span></td>
+                    <td style="text-align:left;">都指挥使</td>
+                    <td>都指挥使司长官</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从二品</span></td>
+                    <td style="text-align:left;">都指挥同知</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正三品</span></td>
+                    <td style="text-align:left;">都指挥佥事</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从三品</span></td>
+                    <td style="text-align:left;">卫指挥使</td>
+                    <td>卫级长官</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正四品</span></td>
+                    <td style="text-align:left;">卫指挥同知</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从四品</span></td>
+                    <td style="text-align:left;">卫指挥佥事</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正五品</span></td>
+                    <td style="text-align:left;">千户</td>
+                    <td>千户所长官</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从五品</span></td>
+                    <td style="text-align:left;">副千户</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正六品</span></td>
+                    <td style="text-align:left;">百户</td>
+                    <td>百户所长官</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">从六品</span></td>
+                    <td style="text-align:left;">总旗</td>
+                    <td>统兵50人</td>
+                </tr>
+                <tr>
+                    <td><span class="rank-badge">正七品</span></td>
+                    <td style="text-align:left;">小旗</td>
+                    <td>统兵10人</td>
+                </tr>
+            </tbody>
+
+          </table>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-salary">
+        <h3 style="color:var(--red);">明朝俸禄对比</h3>
+        <p class="text-muted">明行俸禄制，以米（石）计算，外官无养廉银</p>
+        <div id="salary-chart"></div>
+        <div class="mt-4">
+            <div class="info-card">
+              <div class="label">📋 京官俸禄（正俸 + 禄米）</div>
+              <div class="table-responsive mt-2">
+                <table class="rank-table" id="inner-salary-table">
+                  <thead><tr>
+                    <th style="width:12%">品级</th>
+                    <th style="width:38%">俸禄</th>
+                    <th style="width:25%">合计（约）</th>
+                    <th style="width:25%">折合人民币（约）</th>
+                  </tr></thead>
+                  <tbody>
+            <tr>
+                <td><span class="rank-badge">正一品</span></td>
+                <td>1044石</td>
+                <td>约1044石</td>
+                <td>≈104.4万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">从一品</span></td>
+                <td>888石</td>
+                <td>约888石</td>
+                <td>≈88.8万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">正二品</span></td>
+                <td>732石</td>
+                <td>约732石</td>
+                <td>≈73.2万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">从二品</span></td>
+                <td>576石</td>
+                <td>约576石</td>
+                <td>≈57.6万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">正三品</span></td>
+                <td>420石</td>
+                <td>约420石</td>
+                <td>≈42.0万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">从三品</span></td>
+                <td>312石</td>
+                <td>约312石</td>
+                <td>≈31.2万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">正四品</span></td>
+                <td>288石</td>
+                <td>约288石</td>
+                <td>≈28.8万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">从四品</span></td>
+                <td>252石</td>
+                <td>约252石</td>
+                <td>≈25.2万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">正五品</span></td>
+                <td>192石</td>
+                <td>约192石</td>
+                <td>≈19.2万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">从五品</span></td>
+                <td>168石</td>
+                <td>约168石</td>
+                <td>≈16.8万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">正六品</span></td>
+                <td>120石</td>
+                <td>约120石</td>
+                <td>≈12.0万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">从六品</span></td>
+                <td>96石</td>
+                <td>约96石</td>
+                <td>≈9.6万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">正七品</span></td>
+                <td>90石</td>
+                <td>约90石</td>
+                <td>≈9.0万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">从七品</span></td>
+                <td>84石</td>
+                <td>约84石</td>
+                <td>≈8.4万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">正八品</span></td>
+                <td>78石</td>
+                <td>约78石</td>
+                <td>≈7.8万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">从八品</span></td>
+                <td>72石</td>
+                <td>约72石</td>
+                <td>≈7.2万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">正九品</span></td>
+                <td>66石</td>
+                <td>约66石</td>
+                <td>≈6.6万元</td>
+            </tr>
+            <tr>
+                <td><span class="rank-badge">从九品</span></td>
+                <td>60石</td>
+                <td>约60石</td>
+                <td>≈6.0万元</td>
+            </tr>
+
+                  </tbody>
+                </table>
+              </div>
+            </div>
+        </div>
+        <div class="mt-4">
+          <div class="info-card">
+            <div class="label">📋 外官俸禄</div>
+            <div class="table-responsive mt-2">
+              <table class="rank-table" id="outer-salary-table">
+                <thead><tr>
+                  <th>官职（品级）</th>
+                  <th>正俸（年）</th>
+                  
+                  <th>合计（约）</th>
+                  <th>折合人民币（约）</th>
+                </tr></thead>
+                <tbody>
+            <tr>
+                <td>从二品</td>
+                <td>150石（布政使）</td>
+                
+                <td>约150石</td>
+                <td>≈15.0万元</td>
+            </tr>
+            <tr>
+                <td>正三品</td>
+                <td>130石（按察使）</td>
+                
+                <td>约130石</td>
+                <td>≈13.0万元</td>
+            </tr>
+            <tr>
+                <td>正四品</td>
+                <td>100石（知府）</td>
+                
+                <td>约100石</td>
+                <td>≈10.0万元</td>
+            </tr>
+            <tr>
+                <td>正七品</td>
+                <td>60石（知县）</td>
+                
+                <td>约60石</td>
+                <td>≈6.0万元</td>
+            </tr>
+
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-pane" id="tab-history">
+        <h3 style="color:var(--red);">明朝各皇帝时期的官制差异</h3>
+        <p class="text-muted">明朝276年，从废丞相到设内阁，官制经历了从洪武到崇祯的深刻演变。</p>
+        <div class="history-timeline">          <div class="era">
+            <h4>洪武（1368—1398）—— 开国建制</h4>
+            <div class="period">废中书省、罢丞相，六部直接对皇帝负责</div>
+            <p>朱元璋称帝后，沿袭元制设中书省，左丞相胡惟庸专权。洪武十三年（1380）以谋反罪诛胡惟庸，<strong>罢中书省、废丞相</strong>，六部升格直接对皇帝负责。设<strong>都察院</strong>（改御史台）、<strong>通政司</strong>。地方设<strong>三司</strong>（布政使司、按察使司、都指挥使司）分权。洪武十五年设<strong>锦衣卫</strong>，掌侍卫缉捕刑狱。</p>
+            <span class="change">▸ 标志：废丞相 + 三司分治 + 锦衣卫建立</span>
+          </div>
+          <div class="era">
+            <h4>建文（1399—1402）</h4>
+            <div class="period">削藩与改制</div>
+            <p>建文帝即位后推行削藩政策，同时试图恢复部分文官权力，减轻刑罚。但靖难之役失败，在位仅四年，改制未成。</p>
+            <span class="change">▸ 标志：削藩引发靖难之役</span>
+          </div>
+          <div class="era">
+            <h4>永乐（1403—1424）—— 内阁诞生</h4>
+            <div class="period">内阁制度正式形成</div>
+            <p>朱棣即位后，选翰林院官员入值文渊阁，参预机务，<strong>内阁</strong>制度由此诞生。永乐十九年（1421）迁都北京，设<strong>南京留都</strong>，保留一套并行官制体系。设<strong>东厂</strong>（1420），锦衣卫与东厂合称厂卫。</p>
+            <span class="change">▸ 标志：内阁创立 + 迁都北京 + 东厂设立</span>
+          </div>
+          <div class="era">
+            <h4>洪熙·宣德（1425—1435）</h4>
+            <div class="period">内阁权力上升，票拟制度形成</div>
+            <p>仁宣时期，内阁权力进一步上升，<strong>票拟</strong>制度逐渐形成——内阁对章奏提出处理意见，由皇帝批红。三杨（杨士奇、杨荣、杨溥）以内阁大学士身份辅政，内阁从顾问机构向决策核心演变。</p>
+            <span class="change">▸ 标志：票拟制度 + 三杨辅政</span>
+          </div>
+          <div class="era">
+            <h4>正统—成化（1436—1487）</h4>
+            <div class="period">宦官专权开始</div>
+            <p>英宗年幼即位，司礼监太监王振专权，开明代宦官干政之端。正统十四年（1449）土木堡之变，随后的景泰、天顺、成化年间，宦官权力持续膨胀。成化十三年（1477）设<strong>西厂</strong>。</p>
+            <span class="change">▸ 标志：宦官专权 + 西厂设立</span>
+          </div>
+          <div class="era">
+            <h4>弘治（1488—1505）</h4>
+            <div class="period">「弘治中兴」下的清平时期</div>
+            <p>孝宗在位期间勤政纳谏，内阁大学士刘健、谢迁、李东阳等得君行道，宦官势力受到抑制。是明朝少有的君臣相得时期，但官制未有重大改革。</p>
+            <span class="change">▸ 标志：短暂的文官黄金期</span>
+          </div>
+          <div class="era">
+            <h4>正德—嘉靖（1506—1566）</h4>
+            <div class="period">大礼议与内阁首辅制</div>
+            <p>武宗荒嬉，宦官刘瑾专权（正德年间设<strong>内行厂</strong>）。嘉靖初年「<strong>大礼议</strong>」事件后，张璁以议礼得宠入阁，内阁首辅成为实际上的文官领袖。严嵩专权二十年（1542—1562），内阁首辅权力达到顶峰。</p>
+            <span class="change">▸ 标志：大礼议 + 首辅制度成熟</span>
+          </div>
+          <div class="era">
+            <h4>隆庆·万历前期（1567—1582）</h4>
+            <div class="period">张居正改革</div>
+            <p>隆庆开关（1567，解除海禁）。万历初年张居正任首辅（1572—1582），推行<strong>一条鞭法</strong>财政改革，整饬吏治（考成法），强化内阁权力。张居正死后被清算，改革成果部分废止。</p>
+            <span class="change">▸ 标志：张居正改革 + 一条鞭法 + 考成法</span>
+          </div>
+          <div class="era">
+            <h4>万历中后期（1583—1620）</h4>
+            <div class="period">国本之争与官制瘫痪</div>
+            <p>万历中后期皇帝长期不上朝，中央官制运行陷入半瘫痪状态——六部堂官大量空缺，都察院无人掌印，给事中、御史缺员严重。内阁与皇帝通过隔空票拟批红维持最低限度运转。</p>
+            <span class="change">▸ 标志：官制半瘫痪 + 空缺严重</span>
+          </div>
+          <div class="era">
+            <h4>泰昌·天启（1620—1627）</h4>
+            <div class="period">阉党专政</div>
+            <p>光宗在位仅一月。熹宗即位后太监魏忠贤专权，<strong>阉党</strong>控制内阁、六部、厂卫，东林党人遭受残酷打击。魏忠贤被称为「九千九百岁」，各地建生祠，明代宦官专权达到顶点。</p>
+            <span class="change">▸ 标志：魏忠贤阉党专政</span>
+          </div>
+          <div class="era">
+            <h4>崇祯（1628—1644）—— 覆亡</h4>
+            <div class="period">频繁换相，无力回天</div>
+            <p>崇祯帝勤政但多疑，十七年间换了五十个内阁大学士（首辅19人），诛杀督师袁崇焕，冤杀名将。内忧李自成起义、外患后金（清）入侵，官制体系随明朝灭亡而崩解。1644年李自成破北京，明亡。</p>
+            <span class="change">▸ 标志：频繁换相 + 内忧外患 + 明朝覆灭</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== 官职信息弹窗 ===== -->
+  <div id="pos-tooltip"></div>
+
+  <footer style="background:var(--wood);color:var(--cream);text-align:center;padding:2rem 0;margin-top:3rem;">
+    <div class="container">
+      <p class="mb-1">数据来源：百度百科 · 维基百科 · 《明史·职官志》</p>
+      <p class="mb-0" style="opacity:0.7;font-size:0.85rem;">中国古代官职架构可视化项目 · 仅供参考</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+  // ===== 组织架构数据 =====
+  const ORG_DATA = {"name": "皇帝", "title": "大明皇帝", "desc": "最高统治者，乾纲独断", "children": [{"type": "group", "name": "三公三孤", "title": "荣誉虚衔（无实职、无属官）", "children": [{"name": "太师", "title": "三公之首", "rank": "正一品", "children": []}, {"name": "太傅", "title": "三公之一", "rank": "正一品", "children": []}, {"name": "太保", "title": "三公之一", "rank": "正一品", "children": []}, {"name": "少师", "title": "三孤之一", "rank": "从一品", "children": []}, {"name": "少傅", "title": "三孤之一", "rank": "从一品", "children": []}, {"name": "少保", "title": "三孤之一", "rank": "从一品", "children": []}]}, {"type": "group", "name": "内廷", "title": "宫中 · 皇室事务", "children": [{"name": "宗人府", "title": "皇族宗室事务", "children": [{"name": "宗令", "title": "府最高", "rank": "正一品", "children": [{"name": "左右宗正", "title": "宗令副手", "rank": "正一品", "children": [{"name": "府丞", "title": "事务总管", "rank": "正三品", "children": []}]}]}]}, {"name": "詹事府", "title": "太子宫事务", "children": [{"name": "詹事", "title": "府最高", "rank": "正三品", "children": [{"name": "少詹事", "title": "府副", "rank": "从二品", "children": []}]}]}]}, {"type": "group", "name": "外朝文官", "title": "行政中枢 · 中央官署", "children": [{"type": "group", "name": "内阁", "title": "皇帝秘书顾问机构·后演变为实际中枢", "children": [{"name": "内阁大学士", "title": "入阁参预机务", "rank": "从二品", "officeHolders": [{"name": "杨廷和", "start": 1507, "end": 1517, "detail": "正德、嘉靖初首辅，除弊政，迎立世宗"}, {"name": "夏言", "start": 1539, "end": 1548, "detail": "内阁首辅，议礼得宠，后被严嵩陷害致死"}, {"name": "严嵩", "start": 1542, "end": 1562, "detail": "内阁首辅，专权二十年，吞没军饷"}, {"name": "徐阶", "start": 1562, "end": 1568, "detail": "内阁首辅，扳倒严嵩，提拔张居正"}, {"name": "高拱", "start": 1568, "end": 1572, "detail": "内阁首辅，推行隆庆开关，整顿吏治"}, {"name": "张居正", "start": 1572, "end": 1582, "detail": "内阁首辅，推行万历新政、一条鞭法、考成法"}], "children": [{"name": "学士", "title": "阁臣属官", "rank": "从五品", "children": [{"name": "侍读学士", "title": "典校经史", "rank": "正四品", "children": []}, {"name": "侍讲学士", "title": "经筵讲官", "rank": "正四品", "children": [{"name": "中书", "title": "撰拟文书", "rank": "从七品", "children": []}]}]}]}]}, {"type": "group", "name": "六部", "title": "中央行政执行", "children": [{"name": "吏部", "title": "文选·铨叙·考功", "children": [{"name": "尚书", "title": "部长", "rank": "正二品", "officeHolders": [{"name": "王直", "start": 1443, "end": 1449, "detail": "吏部尚书，十四年掌铨选，名望甚高"}, {"name": "严嵩", "start": 1540, "end": 1542, "detail": "吏部尚书，后入阁为首辅"}], "children": [{"name": "左右侍郎", "title": "副部长", "rank": "正三品", "children": [{"name": "郎中", "title": "各司主官", "rank": "正五品", "children": [{"name": "员外郎", "title": "各司副官", "rank": "从五品", "children": [{"name": "主事", "title": "各司属官", "rank": "正六品", "children": []}]}]}]}]}]}, {"name": "户部", "title": "财政·户籍·田赋", "children": [{"name": "尚书", "title": "部长", "rank": "正二品", "children": [{"name": "左右侍郎", "title": "副部长", "rank": "正三品", "children": [{"name": "十三清吏司郎中", "title": "按省分设郎中", "rank": "正五品", "children": []}]}]}]}, {"name": "礼部", "title": "礼仪·科举·四夷", "children": [{"name": "尚书", "title": "部长", "rank": "正二品", "children": [{"name": "左右侍郎", "title": "副部长", "rank": "正三品", "children": [{"name": "郎中", "title": "各司主官", "rank": "正五品", "children": [{"name": "员外郎", "title": "各司副官", "rank": "从五品", "children": [{"name": "主事", "title": "各司属官", "rank": "正六品", "children": []}]}]}]}]}]}, {"name": "兵部", "title": "军事行政·武选", "children": [{"name": "尚书", "title": "部长", "rank": "正二品", "officeHolders": [{"name": "于谦", "start": 1449, "end": 1457, "detail": "兵部尚书，北京保卫战击败瓦剌，后被冤杀"}], "children": [{"name": "左右侍郎", "title": "副部长", "rank": "正三品", "children": [{"name": "郎中", "title": "各司主官", "rank": "正五品", "children": [{"name": "员外郎", "title": "各司副官", "rank": "从五品", "children": [{"name": "主事", "title": "各司属官", "rank": "正六品", "children": []}]}]}]}]}]}, {"name": "刑部", "title": "刑法·诉讼", "children": [{"name": "尚书", "title": "部长", "rank": "正二品", "children": [{"name": "左右侍郎", "title": "副部长", "rank": "正三品", "children": [{"name": "十三清吏司郎中", "title": "按省分设郎中", "rank": "正五品", "children": []}]}]}]}, {"name": "工部", "title": "工程·营造·水利", "children": [{"name": "尚书", "title": "部长", "rank": "正二品", "children": [{"name": "左右侍郎", "title": "副部长", "rank": "正三品", "children": [{"name": "郎中", "title": "各司主官", "rank": "正五品", "children": [{"name": "员外郎", "title": "各司副官", "rank": "从五品", "children": [{"name": "主事", "title": "各司属官", "rank": "正六品", "children": []}]}]}]}]}]}]}, {"type": "group", "name": "都察院", "title": "最高监察·与刑部、大理寺合称三法司", "children": [{"name": "左右都御史", "title": "院长", "rank": "正二品", "officeHolders": [{"name": "顾佐", "start": 1428, "end": 1436, "detail": "右都御史、左都御史，刚直不挠，朝纲肃然，人称顾独坐"}, {"name": "海瑞", "start": 1585, "end": 1587, "detail": "南京右都御史，著名清官，谥忠介"}], "children": [{"name": "左右副都御史", "title": "副院长", "rank": "从二品", "children": [{"name": "佥都御史", "title": "院属中级", "rank": "正三品", "children": [{"name": "十三道监察御史", "title": "各省监察", "rank": "正七品", "children": []}]}]}]}]}, {"type": "group", "name": "通政司", "title": "公文传递·内外奏章", "children": [{"name": "通政使", "title": "司正", "rank": "从二品", "children": [{"name": "副使", "title": "司副", "rank": "正四品", "children": []}]}]}, {"type": "group", "name": "大理寺", "title": "审判复核", "children": [{"name": "大理寺卿", "title": "寺正", "rank": "从二品", "children": [{"name": "左右少卿", "title": "寺副", "rank": "正四品", "children": [{"name": "左右寺丞", "title": "审判官", "rank": "正六品", "children": []}]}]}]}, {"type": "group", "name": "翰林院", "title": "储才修史·词臣", "children": [{"name": "掌院学士", "title": "院长", "rank": "从二品", "children": [{"name": "侍读学士", "title": "侍读", "rank": "正四品", "children": []}, {"name": "侍讲学士", "title": "侍讲", "rank": "正四品", "children": [{"name": "修撰", "title": "修史（状元授此职）", "rank": "从六品", "children": []}, {"name": "编修", "title": "编纂（榜眼探花授此）", "rank": "正七品", "children": []}, {"name": "检讨", "title": "检阅", "rank": "从七品", "children": []}]}]}]}, {"type": "group", "name": "国子监", "title": "最高学府", "children": [{"name": "祭酒", "title": "校长", "rank": "从三品", "children": [{"name": "司业", "title": "副校长", "rank": "正四品", "children": []}, {"name": "博士", "title": "教授", "rank": "正六品", "children": []}, {"name": "助教", "title": "讲师", "rank": "正八品", "children": []}]}]}, {"type": "group", "name": "太常寺", "title": "祭祀礼乐", "children": [{"name": "太常寺卿", "title": "寺正", "rank": "正三品", "children": [{"name": "少卿", "title": "寺副", "rank": "从三品", "children": [{"name": "博士", "title": "祭祀礼仪", "rank": "从八品", "children": []}]}]}]}, {"type": "group", "name": "光禄寺", "title": "宴会供品", "children": [{"name": "光禄寺卿", "title": "寺正", "rank": "从三品", "children": [{"name": "少卿", "title": "寺副", "rank": "从三品", "children": []}]}]}, {"type": "group", "name": "鸿胪寺", "title": "朝会礼仪", "children": [{"name": "鸿胪寺卿", "title": "寺正", "rank": "正四品", "children": [{"name": "少卿", "title": "寺副", "rank": "从四品", "children": []}]}]}, {"type": "group", "name": "太仆寺", "title": "马政", "children": [{"name": "太仆寺卿", "title": "寺正", "rank": "从三品", "children": [{"name": "少卿", "title": "寺副", "rank": "从三品", "children": []}]}]}, {"type": "group", "name": "六科", "title": "谏官·监察六部", "children": [{"name": "都给事中", "title": "各科长官", "rank": "从四品", "children": [{"name": "左右给事中", "title": "各科副官", "rank": "从七品", "children": [{"name": "给事中", "title": "监察言官", "rank": "从七品", "children": []}]}]}]}, {"type": "group", "name": "钦天监", "title": "天文历法", "children": [{"name": "监正", "title": "监最高", "rank": "正六品", "children": [{"name": "监副", "title": "监副", "rank": "从六品", "children": []}]}]}, {"type": "group", "name": "太医院", "title": "宫廷医疗", "children": [{"name": "院使", "title": "院最高", "rank": "正六品", "children": [{"name": "院判", "title": "院副", "rank": "正六品", "children": []}]}]}]}, {"type": "group", "name": "武官系统", "title": "军事武装", "children": [{"type": "group", "name": "五军都督府", "title": "全国军籍·训练", "children": [{"name": "左右都督", "title": "府最高", "rank": "正一品", "children": [{"name": "都指挥使", "title": "都司长官", "rank": "正二品", "children": [{"name": "都指挥同知", "title": "都司副", "rank": "从二品", "children": [{"name": "都指挥佥事", "title": "都司属官", "rank": "正三品", "children": []}]}]}]}]}, {"name": "锦衣卫", "title": "侍卫·缉捕·诏狱", "children": [{"name": "指挥使", "title": "卫最高", "rank": "正三品", "officeHolders": [{"name": "纪纲", "start": 1402, "end": 1416, "detail": "永乐年间锦衣卫指挥使，权倾一时，后谋逆被凌迟"}, {"name": "陆炳", "start": 1539, "end": 1560, "detail": "嘉靖年间锦衣卫都督，权势极盛，擅权纳贿"}, {"name": "田尔耕", "start": 1624, "end": 1627, "detail": "天启年间掌锦衣卫，魏忠贤爪牙，屡兴大狱"}], "children": [{"name": "千户", "title": "卫所军官（统兵1120人）", "rank": "正五品", "children": [{"name": "百户", "title": "卫所军官（统兵112人）", "rank": "正六品", "children": []}]}]}]}, {"name": "京卫指挥使", "title": "京畿卫所", "children": [{"name": "千户", "title": "卫所军官", "rank": "正五品", "children": [{"name": "百户", "title": "卫所军官", "rank": "正六品", "children": []}]}], "rank": "从二品"}]}, {"type": "group", "name": "地方行政", "title": "两京·十三省", "children": [{"type": "group", "name": "两京", "title": "京师·南京", "children": [{"name": "顺天府", "title": "京师（北京）", "children": [{"name": "府尹", "title": "府最高", "rank": "正三品", "children": [{"name": "府丞", "title": "佐贰", "rank": "正四品", "children": []}, {"name": "治中", "title": "府属官", "rank": "正五品", "children": []}]}]}, {"name": "应天府", "title": "南京", "children": [{"name": "府尹", "title": "府最高", "rank": "正三品", "children": [{"name": "府丞", "title": "佐贰", "rank": "正四品", "children": []}, {"name": "治中", "title": "府属官", "rank": "正五品", "children": []}]}]}]}, {"type": "group", "name": "十三布政使司", "title": "省一级行政", "children": [{"name": "布政使", "title": "一省民政长官", "rank": "从二品", "children": [{"name": "参政", "title": "布政司属官", "rank": "从三品", "children": [{"name": "参议", "title": "布政司属官", "rank": "正四品", "children": [{"name": "府", "title": "地级行政", "children": [{"name": "知府", "title": "府长官", "rank": "正四品", "children": [{"name": "同知", "title": "府佐贰", "rank": "正五品", "children": [{"name": "通判", "title": "府佐贰兼监察", "rank": "正六品", "children": [{"name": "知州", "title": "州长官", "rank": "从五品", "children": [{"name": "州同", "title": "州佐贰", "rank": "从六品", "children": [{"name": "知县", "title": "县长官", "rank": "正七品", "children": [{"name": "县丞", "title": "县佐贰", "rank": "正八品", "children": [{"name": "主簿", "title": "典领文书", "rank": "正九品", "children": []}, {"name": "典史", "title": "公安缉捕", "rank": "从九品", "children": []}, {"name": "巡检", "title": "治安巡逻", "rank": "正九品", "children": []}, {"name": "驿丞", "title": "驿站管理", "rank": "从九品", "children": []}]}]}]}]}]}]}]}]}]}]}]}]}, {"type": "group", "name": "按察使司", "title": "一省司法·监察", "children": [{"name": "按察使", "title": "按察司长官", "rank": "正三品", "children": [{"name": "副使", "title": "按察司副", "rank": "正四品", "children": [{"name": "佥事", "title": "按察司属官", "rank": "正五品", "children": []}]}]}]}, {"type": "group", "name": "都指挥使司", "title": "一省军务（都司）", "children": [{"name": "都指挥使", "title": "都司长官", "rank": "正二品", "children": [{"name": "卫", "title": "卫级建制（5600人）", "children": [{"name": "千户所", "title": "千户所（1120人）", "children": [{"name": "百户所", "title": "百户所（112人）", "children": []}]}]}]}]}]}]};
+
+  // ===== 历官演变数据 =====
+  const POS_EVOLUTION = {"太师": {"modern": "荣誉头衔", "desc": "正一品，三公之首，但多为虚衔", "evolution": {"商周": "始置", "秦": "秦不置", "汉": "上公，位在三公之上", "明": "正一品，加官赠官"}}, "太傅": {"modern": "荣誉头衔", "desc": "正一品，三公之一，辅导太子，多为虚衔", "evolution": {"商周": "始置", "汉": "上公", "明": "正一品，加官赠官"}}, "太保": {"modern": "荣誉头衔", "desc": "正一品，三公之一，多为虚衔", "evolution": {"商周": "始置", "明": "正一品，加官赠官"}}, "少师": {"modern": "荣誉头衔", "desc": "从一品，三孤之一", "evolution": {"明": "从一品，加官赠官"}}, "少傅": {"modern": "荣誉头衔", "desc": "从一品，三孤之一", "evolution": {"明": "从一品，加官赠官"}}, "少保": {"modern": "荣誉头衔", "desc": "从一品，三孤之一", "evolution": {"明": "从一品，加官赠官"}}, "太子太师": {"modern": "太子导师", "desc": "从一品，辅导太子", "evolution": {"明": "从一品，加官赠官"}}, "尚书": {"modern": "部长", "desc": "六部最高长官", "evolution": {"秦": "九卿属官", "汉": "六曹尚书", "隋唐": "尚书省长官（正三品）", "宋": "正二品", "明": "正二品，洪武十三年后直接对皇帝负责"}}, "侍郎": {"modern": "副部长", "desc": "六部副长官", "evolution": {"隋": "始置（正四品）", "唐": "正四品", "宋": "从三品", "明": "正三品"}}, "郎中": {"modern": "司长", "desc": "部内各司长官", "evolution": {"汉": "尚书属官", "隋": "各部司长官", "唐": "从五品", "宋": "正六品", "明": "正五品"}}, "内阁大学士": {"modern": "总理级顾问", "desc": "入阁参与机务", "evolution": {"明": "洪武十五年始置，初为五品，后权重"}, "officeHolders": [{"name": "杨廷和", "start": 1507, "end": 1517, "detail": "诛杀刘瑾，嘉靖初年定策"}, {"name": "夏言", "start": 1539, "end": 1548, "detail": "明代第一能臣，后为严嵩所害"}, {"name": "严嵩", "start": 1542, "end": 1562, "detail": "擅权二十载，明代第一奸臣"}, {"name": "徐阶", "start": 1562, "end": 1568, "detail": "扳倒严嵩，隆庆新政"}, {"name": "高拱", "start": 1568, "end": 1572, "detail": "隆庆改革，俺答封贡"}, {"name": "张居正", "start": 1572, "end": 1582, "detail": "万历新政，一条鞭法"}]}, "学士": {"modern": "秘书", "desc": "殿阁大学士属官", "evolution": {"明": "从五品"}}, "侍读学士": {"modern": "皇帝侍读", "desc": "为皇帝讲读经史", "evolution": {"唐": "始置", "明": "从五品"}}, "中书": {"modern": "秘书", "desc": "掌书写机密文书", "evolution": {"明": "从七品"}}, "左右都御史": {"modern": "最高检察长", "desc": "都察院长官", "evolution": {"明": "洪武十五年置，正二品"}, "officeHolders": [{"name": "海瑞", "start": 1585, "end": 1587, "detail": "海青天，抬棺上疏"}]}, "左右副都御史": {"modern": "副检察长", "desc": "都察院副长官", "evolution": {"明": "从二品"}}, "佥都御史": {"modern": "检察委员", "desc": "都察院中级官员", "evolution": {"明": "正三品"}}, "十三道监察御史": {"modern": "监察官", "desc": "各道监察御史", "evolution": {"明": "正七品，分巡十三省"}}, "通政使": {"modern": "信访局长", "desc": "通政司长官掌内外奏章", "evolution": {"明": "洪武十年置，从二品"}}, "大理寺卿": {"modern": "最高法院院长", "desc": "大理寺长官", "evolution": {"汉": "廷尉，九卿之一", "北齐": "大理寺卿", "明": "从二品"}}, "大理寺少卿": {"modern": "副院长", "desc": "大理寺副长官", "evolution": {"明": "正四品"}}, "大理寺丞": {"modern": "审判官", "desc": "大理寺司法官员", "evolution": {"明": "正六品"}}, "掌院学士": {"modern": "翰林院长", "desc": "翰林院长官", "evolution": {"明": "从二品"}}, "祭酒": {"modern": "大学校长", "desc": "国子监长官", "evolution": {"汉": "博士祭酒", "明": "从三品"}}, "司业": {"modern": "副校长", "desc": "国子监副长官", "evolution": {"明": "正四品"}}, "博士": {"modern": "教授", "desc": "国子监教授官", "evolution": {"明": "正六品"}}, "助教": {"modern": "讲师", "desc": "国子监教学官", "evolution": {"明": "正八品"}}, "修撰": {"modern": "编修", "desc": "翰林院史官", "evolution": {"明": "从六品"}}, "编修": {"modern": "编辑", "desc": "翰林院史官", "evolution": {"明": "正七品"}}, "检讨": {"modern": "编辑", "desc": "翰林院史官", "evolution": {"明": "从七品"}}, "太常寺卿": {"modern": "礼乐局长", "desc": "太常寺长官掌祭祀礼乐", "evolution": {"明": "正三品"}}, "光禄寺卿": {"modern": "后勤局长", "desc": "光禄寺长官掌宴享祭祀", "evolution": {"明": "从三品"}}, "鸿胪寺卿": {"modern": "礼宾司长", "desc": "鸿胪寺长官掌朝会礼仪", "evolution": {"明": "正四品"}}, "太仆寺卿": {"modern": "畜牧局长", "desc": "太仆寺长官掌马政", "evolution": {"明": "从三品"}}, "都给事中": {"modern": "纪检监察组长", "desc": "六科各科都给事中", "evolution": {"明": "正七品"}}, "给事中": {"modern": "纪检监察员", "desc": "六科言官", "evolution": {"明": "从七品"}}, "詹事": {"modern": "太子府长", "desc": "詹事府长官掌太子宫事务", "evolution": {"明": "正三品"}}, "宗令": {"modern": "宗族族长", "desc": "宗人府掌皇族事务", "evolution": {"明": "正一品"}}, "兵部尚书": {"modern": "国防部长", "desc": "兵部长官掌武官选授", "evolution": {"明": "正二品"}, "officeHolders": [{"name": "于谦", "start": 1449, "end": 1457, "detail": "北京保卫战，挽救大明"}]}, "布政使": {"modern": "省长", "desc": "承宣布政使司长官掌一省民政", "evolution": {"明": "洪武九年置，从二品"}}, "参政": {"modern": "副省长", "desc": "布政使下属官员", "evolution": {"明": "从三品"}}, "参议": {"modern": "厅长", "desc": "布政使下属官员", "evolution": {"明": "正四品"}}, "知府": {"modern": "地级市长", "desc": "府长官掌一府政务", "evolution": {"唐": "府尹", "宋": "知府", "明": "正四品"}}, "同知": {"modern": "副市长", "desc": "府佐贰官", "evolution": {"宋": "同知", "明": "正五品"}}, "通判": {"modern": "副市长（监察）", "desc": "府佐贰官，兼监察", "evolution": {"宋": "始置", "明": "正六品"}}, "知州": {"modern": "县级市长", "desc": "州长官掌一州政务", "evolution": {"唐": "刺史", "宋": "知州", "明": "从五品"}}, "知县": {"modern": "县长", "desc": "县长官掌一县政务", "evolution": {"唐": "县令", "宋": "知县", "明": "正七品"}}, "县丞": {"modern": "副县长", "desc": "县佐贰官", "evolution": {"明": "正八品"}}, "主簿": {"modern": "办公室主任", "desc": "典领文书，勾稽簿籍", "evolution": {"明": "正九品"}}, "典史": {"modern": "公安局长", "desc": "县无丞簿时设", "evolution": {"明": "从九品"}}, "按察使": {"modern": "省高院院长", "desc": "提刑按察使司长官掌一省司法", "evolution": {"明": "洪武九年置，正三品"}}, "都指挥使": {"modern": "省军区司令", "desc": "都指挥使司长官掌一省军务", "evolution": {"明": "正二品"}}, "锦衣卫指挥使": {"modern": "特勤局长", "desc": "锦衣卫长官掌侍卫缉捕", "evolution": {"明": "洪武十五年置，正三品"}, "officeHolders": [{"name": "纪纲", "start": 1402, "end": 1416, "detail": "永乐锦衣卫，权倾朝野"}, {"name": "陆炳", "start": 1539, "end": 1560, "detail": "明代最有权势的锦衣卫"}, {"name": "田尔耕", "start": 1624, "end": 1627, "detail": "魏忠贤党羽，五彪之一"}]}, "左右都督": {"modern": "元帅", "desc": "五军都督府长官掌军籍", "evolution": {"明": "正一品"}}, "都指挥同知": {"modern": "副司令", "desc": "都指挥使司副长官", "evolution": {"明": "从二品"}}, "都指挥佥事": {"modern": "参谋长", "desc": "都指挥使司属官", "evolution": {"明": "正三品"}}, "千户": {"modern": "团长", "desc": "卫所制中级军官统兵1120人", "evolution": {"明": "正五品"}}, "百户": {"modern": "连长", "desc": "卫所制基层军官统兵112人", "evolution": {"明": "正六品"}}, "府尹": {"modern": "直辖市长", "desc": "顺天府/应天府长官", "evolution": {"明": "正三品"}}, "顺天府尹": {"modern": "北京市长", "desc": "京师顺天府长官", "evolution": {"明": "正三品"}}, "应天府尹": {"modern": "南京市长", "desc": "南京应天府长官", "evolution": {"明": "正三品"}}, "府丞": {"modern": "副市长", "desc": "府佐官", "evolution": {"明": "正四品"}}, "治中": {"modern": "事务官", "desc": "府属官", "evolution": {"明": "正五品"}}, "宗人府": {"modern": "宗族事务部", "desc": "掌皇族属籍、玉牒等事务", "evolution": {"明": "正一品衙门"}}, "詹事府": {"modern": "太子办公厅", "desc": "掌太子宫事务", "evolution": {"明": "正三品衙门"}}, "少詹事": {"modern": "太子府副长", "desc": "詹事府副长官", "evolution": {"明": "正四品"}}, "侍讲学士": {"modern": "皇帝侍讲", "desc": "为皇帝讲读经史", "evolution": {"唐": "始置", "明": "从五品"}}, "主事": {"modern": "处长", "desc": "部司属官", "evolution": {"明": "正六品"}}, "左右侍郎": {"modern": "副部长", "desc": "六部副长官", "evolution": {"明": "正三品"}}, "员外郎": {"modern": "副司长", "desc": "部内各司副长官", "evolution": {"隋": "始置", "唐": "从六品", "宋": "正七品", "明": "从五品"}}, "左右宗正": {"modern": "宗族副族长", "desc": "宗人府佐贰官", "evolution": {"明": "正一品"}}, "六科": {"modern": "纪检监察", "desc": "掌侍从规谏、稽察六部", "evolution": {"明": "始置"}}, "左右给事中": {"modern": "副纪检监察组长", "desc": "六科副长官", "evolution": {"明": "从七品"}}, "钦天监": {"modern": "天文气象局", "desc": "掌天文历法", "evolution": {"元": "始置", "明": "正五品"}}, "监正": {"modern": "天文局长", "desc": "钦天监长官", "evolution": {"明": "正五品"}}, "太医院": {"modern": "中央保健局", "desc": "掌宫廷医疗", "evolution": {"明": "正五品"}}, "院使": {"modern": "中央保健局长", "desc": "太医院长官", "evolution": {"明": "正五品"}}, "锦衣卫": {"modern": "特勤机构", "desc": "掌侍卫仪仗缉捕刑狱", "evolution": {"明": "洪武十五年设"}}, "指挥使": {"modern": "特勤局长", "desc": "锦衣卫长官", "evolution": {"明": "正三品"}}, "按察使司": {"modern": "省司法纪检", "desc": "提刑按察使司掌一省司法", "evolution": {"明": "省级司法机构"}}, "副使": {"modern": "副职", "desc": "各机构佐贰官", "evolution": {"明": "正四品以下"}}, "佥事": {"modern": "属官", "desc": "按察使司属官", "evolution": {"明": "正五品"}}};
+
+  // ===== 查找演变数据（智能匹配） =====
+  // 优先匹配靠后的词（更具体），其次匹配更长的词
+  function matchScore(name) {
+    if (POS_EVOLUTION[name]) return 10000;
+    var best = -1;
+    for (var key in POS_EVOLUTION) {
+      var idx = name.indexOf(key);
+      if (idx !== -1) {
+        var endIdx = idx + key.length;
+        var isAtEnd = (endIdx === name.length) ? 1000 : 0;
+        var score = key.length * 100 + isAtEnd - idx * 2;
+        if (score > best) best = score;
+      }
+    }
+    return best;
+  }
+
+  function findEvolution(name) {
+    if (!name) return null;
+    if (POS_EVOLUTION[name]) return POS_EVOLUTION[name];
+    var bestKey = '', bestScore = -1;
+    for (var key in POS_EVOLUTION) {
+      var idx = name.indexOf(key);
+      if (idx !== -1) {
+        var endIdx = idx + key.length;
+        var isAtEnd = (endIdx === name.length) ? 1000 : 0;
+        var score = key.length * 100 + isAtEnd - idx * 2;
+        if (score > bestScore) { bestScore = score; bestKey = key; }
+      }
+    }
+    return bestKey ? POS_EVOLUTION[bestKey] : null;
+  }
+
+  function extractPosName(text) {
+    if (!text) return '';
+    text = text.trim();
+    var parts = text.split(/[、，,\/]/);
+    var bestPart = '', bestScore = -1;
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].trim().split(/[（(]/)[0].trim();
+      if (!p) continue;
+      var score = matchScore(p);
+      if (score > bestScore) { bestScore = score; bestPart = p; }
+      if (score >= 10000) break;
+    }
+    return bestPart || text.split(/[（(]/)[0].trim();
+  }
+
+  // ===== 标签切换 =====
+  function switchTab(name) {
+    document.querySelectorAll('.tab-pane').forEach(function(el) { el.classList.remove('active'); });
+    document.querySelectorAll('.nav-link').forEach(function(el) { el.classList.remove('active'); });
+    document.getElementById('tab-' + name).classList.add('active');
+    document.querySelector('.nav-link[data-tab="' + name + '"]').classList.add('active');
+    if (name === 'salary') setTimeout(initSalaryChart, 200);
+    if (name === 'org') setTimeout(initOrgTree, 200);
+  }
+
+  // tab click handlers
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.nav-link[data-tab]').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        switchTab(this.getAttribute('data-tab'));
+      });
+    });
+  });
+
+  // ===== 品级表分类切换 =====
+  document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('.rank-cat-btn').forEach(function(btn) {
+      btn.addEventListener('click', function() {
+        var cat = this.getAttribute('data-cat');
+        document.querySelectorAll('.rank-cat-btn').forEach(function(b) { b.classList.remove('active'); });
+        this.classList.add('active');
+        document.querySelectorAll('[id^="rank-body-"]').forEach(function(tbody) {
+          tbody.style.display = tbody.id === 'rank-body-' + cat ? 'table-row-group' : 'none';
+        });
+      });
+    });
+  });
+
+  // ===== 渲染树形组织架构 =====
+  function buildTreeHTML(node, depth) {
+    var hasChildren = node.children && node.children.length > 0;
+    var title = node.name || '';
+    var subtitle = node.title || node.rank || '';
+    var isCollapsed = depth >= 3;
+    var collapsed = isCollapsed ? ' collapsed' : '';
+    var toggleBtn = hasChildren ? '<span class="toggle" onclick="toggleNode(event)">' + (isCollapsed ? ' [+]' : ' [−]') + '</span>' : '';
+    var isGroup = node.type === 'group';
+    // 部门判定：含子节点、不是分组、无品级无任职者、名称以常见机构后缀结尾
+    var deptSuffixes = ['部','院','寺','府','监','省','台','阁','司','卫','营','库','局','署','处'];
+    var specialDepts = ['内阁','军机处','中书门下','都统衙门'];
+    var isDept = !isGroup && hasChildren && !node.rank && !node.officeHolders && (
+      deptSuffixes.some(function(s) { return title.endsWith(s); }) ||
+      specialDepts.indexOf(title) >= 0
+    );
+    var html = '<li class="tree-item' + collapsed + '">';
+    var posAttr = (isGroup || isDept) ? '' : ' data-pos="' + title + '"';
+    var nodeClass = isGroup ? 'node node-group' : (isDept ? 'node node-dept' : 'node');
+    html += '<div class="' + nodeClass + '"' + posAttr + '>';
+    html += '<div class="node-title"' + (isGroup && hasChildren ? ' onclick="toggleNode(event)" style="cursor:pointer;"' : '') + '>' + title + toggleBtn + '</div>';
+    if (subtitle) html += '<div class="node-sub">' + subtitle + '</div>';
+    html += '</div>';
+    if (hasChildren) {
+      html += '<ul>';
+      for (var i = 0; i < node.children.length; i++) {
+        html += buildTreeHTML(node.children[i], depth + 1);
+      }
+      html += '</ul>';
+    }
+    html += '</li>';
+    return html;
+  }
+
+  function toggleNode(event) {
+    event.stopPropagation();
+    var li = event.target.closest('.tree-item');
+    if (li) {
+      li.classList.toggle('collapsed');
+      var toggle = li.querySelector('.toggle');
+      if (toggle) toggle.textContent = li.classList.contains('collapsed') ? ' [+]' : ' [−]';
+    }
+  }
+
+  function expandAll(root) {
+    root.classList.remove('collapsed');
+    root.querySelectorAll('.tree-item').forEach(function(el) { el.classList.remove('collapsed'); });
+    document.querySelectorAll('.toggle').forEach(function(el) { el.textContent = ' [−]'; });
+  }
+
+  function collapseAll(root) {
+    root.querySelectorAll('.tree-item').forEach(function(el) {
+      if (el.querySelectorAll('.tree-item').length > 0 && el !== root) {
+        el.classList.add('collapsed');
+      }
+    });
+    document.querySelectorAll('.toggle').forEach(function(el) { el.textContent = ' [+]'; });
+  }
+
+  function initOrgTree() {
+    var container = document.getElementById('org-tree-container');
+    if (!container || container.querySelector('ul')) return;
+    var html = '<ul>' + buildTreeHTML(ORG_DATA, 0) + '</ul>';
+    container.innerHTML = html;
+    // 添加展开/收起按钮
+    var btnBar = document.createElement('div');
+    btnBar.style.cssText = 'text-align:center;margin-bottom:1rem;';
+    btnBar.innerHTML = '<button class="btn btn-sm" style="background:var(--red);color:var(--gold-light);border:none;margin:0 4px;" onclick="expandAll(document.querySelector(\'.tree > ul > li\'))">展开全部</button>' +
+      '<button class="btn btn-sm" style="background:var(--wood);color:var(--cream);border:none;margin:0 4px;" onclick="collapseAll(document.querySelector(\'.tree > ul > li\'))">收起全部</button>';
+    container.parentNode.insertBefore(btnBar, container);
+    // 绑定树节点的 tooltip 事件
+    container.querySelectorAll('.node[data-pos]').forEach(function(el) {
+      el.addEventListener('mouseenter', onPosMouseEnter);
+      el.addEventListener('mousemove', onPosMouseMove);
+      el.addEventListener('mouseleave', onPosMouseLeave);
+      el.style.cursor = 'pointer';
+      el.addEventListener('click', function(e) {
+        var p = this.getAttribute('data-pos');
+        if (p && findEvolution(p)) window.location.href = '../positions/' + encodeURIComponent(p) + '.html';
+      });
+    });
+  }
+
+  // ===== 官职信息弹窗 =====
+  function onPosMouseEnter(e) {
+    var el = this;
+    var pos = el.getAttribute('data-pos');
+    var displayName = el.classList.contains('pos-tag') ? el.textContent.trim() : pos;
+    var data = findEvolution(pos);
+    var tip = document.getElementById('pos-tooltip');
+    if (!data) {
+      tip.innerHTML = '<div class="tip-none">暂无「' + displayName + '」的历官演变数据</div>';
+    } else {
+      var html = '<div class="tip-header">' + displayName + ' <span class="tip-modern">≈ ' + data.modern + '</span></div>';
+      if (data.desc) html += '<div class="tip-desc">' + data.desc + '</div>';
+      if (data.evolution) {
+        html += '<div class="tip-evolution">';
+        for (var dy in data.evolution) {
+          html += '<div class="evo-row"><span class="evo-dynasty">' + dy + '</span><span class="evo-desc">' + data.evolution[dy] + '</span></div>';
+        }
+        html += '</div>';
+      }
+      html += '<div class="tip-footer" onclick="event.stopPropagation();window.location.href=\'../positions/' + encodeURIComponent(pos) + '.html\';">📖 查看详情 →</div>';
+      tip.innerHTML = html;
+    }
+    tip.style.display = 'block';
+  }
+
+  function onPosMouseMove(e) {
+    var tip = document.getElementById('pos-tooltip');
+    var x = e.clientX + 16;
+    var y = e.clientY + 10;
+    if (x + 390 > window.innerWidth) x = e.clientX - 390;
+    if (y + 300 > window.innerHeight) y = window.innerHeight - 310;
+    if (x < 4) x = 4;
+    if (y < 4) y = 4;
+    tip.style.left = x + 'px';
+    tip.style.top = y + 'px';
+  }
+
+  function onPosMouseLeave(e) {
+    document.getElementById('pos-tooltip').style.display = 'none';
+  }
+
+  // ===== 俸禄图表 =====
+  var salaryChartInstance = null;
+
+  function initSalaryChart() {
+    var chartDom = document.getElementById('salary-chart');
+    if (!chartDom || salaryChartInstance) return;
+    salaryChartInstance = echarts.init(chartDom);
+
+    var labels = ["正一品", "从一品", "正二品", "从二品", "正三品", "从三品", "正四品", "从四品", "正五品", "从五品", "正六品", "从六品", "正七品", "从七品", "正八品", "从八品", "正九品", "从九品"];
+    var silverData = [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    var riceData = [1044, 888, 732, 576, 420, 312, 288, 252, 192, 168, 120, 96, 90, 84, 78, 72, 66, 60];
+
+    salaryChartInstance.setOption({
+      tooltip: {
+        trigger: 'axis',
+        axisPointer: { type: 'shadow' },
+        formatter: function(params) {
+          var d = params[0];
+          var idx = d.dataIndex;
+          var tip = '<strong>' + labels[idx] + '</strong><br/>';
+          tip += '禄米：' + riceData[idx] + ' ';
+          
+          return tip;
+        }
+      },
+      legend: { data: ["禄米（斛/年）"], top: 10, textStyle: { fontFamily: 'serif', fontSize: 13 } },
+      grid: { left: '3%', right: '4%', bottom: '3%', top: '18%', containLabel: true },
+      xAxis: { type: 'category', data: labels, axisLabel: { rotate: 45, fontSize: 11, fontFamily: 'serif' } },
+      yAxis: { type: 'value', name: '两 / 斛', nameTextStyle: { fontFamily: 'serif' } },
+      series: [{ name: '禄米（斛/年）', type: 'bar', data: riceData,                 itemStyle: { color: '#DAA520', borderRadius: [4,4,0,0] }, barWidth: '20%' }
+      ]
+    });
+    window.addEventListener('resize', function() { salaryChartInstance && salaryChartInstance.resize(); });
+  }
+
+  // ===== 拆分职位名为独立标签 =====
+  function addPosListeners(el) {
+    el.addEventListener('mouseenter', onPosMouseEnter);
+    el.addEventListener('mousemove', onPosMouseMove);
+    el.addEventListener('mouseleave', onPosMouseLeave);
+    el.style.cursor = 'pointer';
+    el.addEventListener('click', function(e) {
+      var p = this.getAttribute('data-pos');
+      if (p && findEvolution(p)) window.location.href = '../positions/' + encodeURIComponent(p) + '.html';
+    });
+  }
+
+  function splitPositions(cell) {
+    var text = cell.textContent.trim();
+    if (!text || cell.querySelector('.pos-tag')) return;
+    var parts = text.split(/[、，]/);
+    if (parts.length <= 1 && text.indexOf('（') === -1 && text.indexOf('(') === -1) {
+      cell.setAttribute('data-pos', extractPosName(text));
+      addPosListeners(cell);
+      return;
+    }
+    var html = '';
+    for (var i = 0; i < parts.length; i++) {
+      var p = parts[i].trim();
+      if (!p) continue;
+      if (i > 0) html += '、';
+      html += '<span class="pos-tag" data-pos="' + extractPosName(p) + '">' + p + '</span>';
+    }
+    if (html) {
+      cell.innerHTML = html;
+      cell.querySelectorAll('.pos-tag').forEach(addPosListeners);
+    }
+  }
+
+  // ===== 初始化 =====
+  document.addEventListener('DOMContentLoaded', function() {
+    initOrgTree();
+    // 拆分品级表第二列（主要官职）为独立标签
+    document.querySelectorAll('#tab-rank .rank-table td:nth-child(2)').forEach(splitPositions);
+    // 拆分外官俸禄表第一列为独立标签
+    document.querySelectorAll('#outer-salary-table td:first-child').forEach(splitPositions);
+  });
+  </script>
+</body>
+</html>
